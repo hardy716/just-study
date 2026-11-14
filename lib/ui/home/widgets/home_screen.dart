@@ -1,0 +1,169 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import '../../../domain/models/difficulty.dart';
+import '../../../domain/models/quiz_type.dart';
+import '../../../routing/routes.dart';
+import '../../core/themes/difficulty_color.dart';
+import '../../core/ui/theme_toggle_button.dart';
+import '../../core/view_models/theme_viewmodel.dart';
+
+/// 난이도를 고르고 유형을 고르는 첫 화면.
+///
+/// 두 단계로 나누지 않는다 — 난이도 고르기 화면을 따로 두면 매일 같은
+/// 자리를 눌러야 하는 사람에게 누를 것이 하나 더 는다. 난이도는 위에
+/// 띠로 두고, 유형 버튼을 누르는 순간 시작한다.
+///
+/// `StatefulWidget`인 이유는 고른 난이도를 들고 있어야 해서다. 화면 하나에
+/// 닫힌 상태라 ViewModel을 만들지 않았다 — 저장할 것도, 바깥과 나눌 것도
+/// 없다.
+///
+/// 다만 그 상태는 라우트를 떠나면 사라진다. 그래서 [initialDifficulty]를
+/// 받는다 — 퀴즈를 그만두고 돌아올 때 라우터가 주소의 난이도를 다시
+/// 넣어 준다. 이것이 없으면 어려움으로 풀던 사람이 홈에 올 때마다
+/// 보통으로 되돌아간다.
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key, this.initialDifficulty = Difficulty.normal});
+
+  final Difficulty initialDifficulty;
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  late Difficulty _difficulty = widget.initialDifficulty;
+
+  @override
+  void didUpdateWidget(covariant HomeScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // 라우터가 같은 화면을 유지한 채 주소만 바꾸는 경우.
+    if (oldWidget.initialDifficulty != widget.initialDifficulty) {
+      _difficulty = widget.initialDifficulty;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      // 토글은 구석에만 둔다. 매일 눌러야 할 것은 아래 버튼 셋이고,
+      // 테마는 한 번 맞춰 두면 다시 볼 일이 없다.
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        actions: [
+          ThemeToggleButton(viewModel: context.read<ThemeViewModel>()),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    '오늘 무엇을 해볼까요',
+                    style: Theme.of(context).textTheme.headlineMedium,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 32),
+                  _DifficultyPicker(
+                    selected: _difficulty,
+                    onChanged: (d) => setState(() => _difficulty = d),
+                  ),
+                  const SizedBox(height: 32),
+                  for (final type in QuizType.values) ...[
+                    FilledButton(
+                      onPressed: () =>
+                          context.go(Routes.quizOf(type, _difficulty)),
+                      child: Text(type.label),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 난이도 세 칸.
+///
+/// `SegmentedButton`을 쓰지 않는다 — 기본 높이가 40이라 손가락으로 누르기
+/// 작고, 선택된 칸에 체크 아이콘이 붙어 글자가 밀린다.
+class _DifficultyPicker extends StatelessWidget {
+  const _DifficultyPicker({required this.selected, required this.onChanged});
+
+  final Difficulty selected;
+  final ValueChanged<Difficulty> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        for (final d in Difficulty.values)
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: _Cell(
+                difficulty: d,
+                selected: d == selected,
+                onTap: () => onChanged(d),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _Cell extends StatelessWidget {
+  const _Cell({
+    required this.difficulty,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final Difficulty difficulty;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final accent = difficultyColorOf(difficulty);
+
+    return Material(
+      // 고르지 않은 칸은 회색으로 둔다 — 셋 다 색을 칠하면 어느 것이
+      // 지금 고른 것인지 색만으로는 알 수 없다.
+      color: selected ? accent.background : scheme.surfaceContainerHighest,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          height: 56,
+          alignment: Alignment.center,
+          child: Text(
+            difficulty.label,
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              color:
+                  selected ? accent.foreground : scheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
