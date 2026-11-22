@@ -103,8 +103,8 @@ final class ArithmeticQuestion extends Question {
 /// 무너지지는 않지만, 마지막 한 걸음이 아무것도 안 바꾸는 "정리"처럼
 /// 보인다는 것이 문제다. 무너지면 단어가 우연히 겹친 다음 문제에서 노출이
 /// 건너뛰어지고, 안 보여준 단어를 맞히라고 하게 된다. 아무 오류도 나지
-/// 않는다 — `memory_body_test.dart`의 '단어가 같은 다음 문제' 테스트가
-/// 그것을 잡는다.
+/// 않는다 — `grade_test.dart`의 '값으로 같아지지 않는다'가 이 클래스를,
+/// `memory_body_test.dart`의 '단어가 같은 다음 문제'가 화면 쪽을 못 박는다.
 final class MemoryQuestion extends Question {
   const MemoryQuestion({
     required this.words,

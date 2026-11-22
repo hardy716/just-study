@@ -147,4 +147,15 @@ void main() {
       isFalse,
     );
   });
+
+  test('MemoryQuestion은 값으로 같아지지 않는다', () {
+    // quiz_body가 Key를 인스턴스 같음으로 만들고, memory_body의
+    // didUpdateWidget도 identical로 비교한다. 여기에 `==`를 넣으면 단어가
+    // 우연히 같은 다음 문제에서 노출이 건너뛰어진다 — 안 보여준 단어를
+    // 맞히라고 하게 되고, 아무 오류도 나지 않는다.
+    final a = MemoryQuestion(words: ['사과', '의자'], options: const ['사과', '의자']);
+    final b = MemoryQuestion(words: ['사과', '의자'], options: const ['사과', '의자']);
+
+    expect(a == b, isFalse);
+  });
 }

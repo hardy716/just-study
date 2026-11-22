@@ -80,9 +80,12 @@ class _Question extends StatelessWidget {
               question: q,
               onSubmit: viewModel.submit,
             ),
-          // MemoryQuestion만 identityHashCode를 쓴다 — `==`를 재정의하지
-          // 않아서, 단어 목록이 우연히 같으면 Key가 겹쳐 노출 타이머가
-          // 다시 시작되지 않는다.
+          // MemoryQuestion만 Key를 identityHashCode로 만든다. 지금은
+          // `==`를 재정의하지 않아 `ValueKey(q)`도 같은 뜻이지만, 누군가
+          // 값 비교를 넣는 날 그 한 줄이 조용히 뜻을 바꾼다 — 단어가 우연히
+          // 같은 다음 문제가 "같은 문제"로 보여 노출 타이머가 다시 시작되지
+          // 않고, 안 보여준 단어를 맞히라고 하게 된다. 여기서 인스턴스
+          // 같음을 못 박아 그 날을 막는다.
           MemoryQuestion q => MemoryBody(
               key: ValueKey(identityHashCode(q)),
               question: q,
