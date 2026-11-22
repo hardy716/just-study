@@ -91,7 +91,13 @@ class _MemoryBodyState extends State<MemoryBody> {
   }
 
   void _pick(String word) {
-    if (_picked.contains(word)) return;
+    if (_picked.contains(word)) {
+      // 순서를 묻지 않는 과제에서는 다시 누르면 빠진다. '하나 지우기'는
+      // 마지막 것만 지우므로, 가운데를 잘못 고른 사람이 맞게 고른 것까지
+      // 지우고 다시 넣어야 했다.
+      if (_canUnpick) setState(() => _picked.remove(word));
+      return;
+    }
 
     setState(() => _picked.add(word));
 
@@ -106,6 +112,13 @@ class _MemoryBodyState extends State<MemoryBody> {
     if (_picked.isEmpty) return;
     setState(() => _picked.removeLast());
   }
+
+  /// 고른 단어를 다시 눌러 뺄 수 있는가.
+  ///
+  /// 순서를 묻지 않는 과제에서만 그렇다. 순서를 묻는 과제는 고른 것이
+  /// 순서열이라 중간을 빼면 뒤가 밀리고, 그러면 '하나 지우기'와 뜻이 겹쳐
+  /// 어느 쪽이 무엇을 하는지 알 수 없게 된다.
+  bool get _canUnpick => !widget.question.ordered;
 
   /// 입력 단계의 안내 문구.
   String get _prompt => widget.question.ordered
@@ -187,9 +200,21 @@ class _MemoryBodyState extends State<MemoryBody> {
           children: [
             for (final word in widget.question.options)
               OutlinedButton(
-                onPressed: _picked.contains(word) ? null : () => _pick(word),
-                style:
-                    OutlinedButton.styleFrom(minimumSize: const Size(140, 64)),
+                // 순서를 묻지 않으면 고른 뒤에도 눌린다 — 그게 빼는 길이다.
+                onPressed: _picked.contains(word) && !_canUnpick
+                    ? null
+                    : () => _pick(word),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(140, 64),
+                  // 꺼지지 않으니 회색으로 구별되지 않는다. 고른 것에 색을
+                  // 채워 무엇을 골랐는지 버튼만 봐도 알 수 있게 한다.
+                  backgroundColor: _picked.contains(word) && _canUnpick
+                      ? Theme.of(context).colorScheme.secondaryContainer
+                      : null,
+                  foregroundColor: _picked.contains(word) && _canUnpick
+                      ? Theme.of(context).colorScheme.onSecondaryContainer
+                      : null,
+                ),
                 child: Text(word, style: const TextStyle(fontSize: 24)),
               ),
           ],

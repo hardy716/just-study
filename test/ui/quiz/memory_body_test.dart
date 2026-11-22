@@ -52,6 +52,20 @@ Widget _app({
       ),
     );
 
+/// `word` 버튼이 지금 눌릴 수 있는지.
+bool _enabled(WidgetTester tester, String word) =>
+    tester
+        .widget<OutlinedButton>(find.widgetWithText(OutlinedButton, word))
+        .onPressed !=
+    null;
+
+/// `word` 버튼에 칠해진 배경색. 안 칠했으면 null.
+Color? _background(WidgetTester tester, String word) => tester
+    .widget<OutlinedButton>(find.widgetWithText(OutlinedButton, word))
+    .style
+    ?.backgroundColor
+    ?.resolve(const <WidgetState>{});
+
 void main() {
   testWidgets('노출 중에는 바로 풀기 버튼이 보인다', (tester) async {
     await tester.pumpWidget(_app());
@@ -224,5 +238,62 @@ void main() {
 
     expect(submitted, hasLength(1));
     expect((submitted.single as SequenceAnswer).words, ['바다', '사과', '의자']);
+  });
+
+  testWidgets('순서를 묻지 않으면 고른 단어를 다시 눌러 뺀다', (tester) async {
+    final submitted = <Answer>[];
+    await tester.pumpWidget(_app(ordered: false, submitted: submitted));
+
+    await tester.tap(find.text('다 외웠어요'));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(OutlinedButton, '사과'));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(OutlinedButton, '바다'));
+    await tester.pump();
+
+    expect(find.text('사과  ·  바다'), findsOneWidget);
+
+    // 가운데가 아니라 **먼저** 고른 것을 뺀다 — LIFO로는 안 되는 일이다.
+    await tester.tap(find.widgetWithText(OutlinedButton, '사과'));
+    await tester.pump();
+
+    expect(find.text('사과  ·  바다'), findsNothing);
+
+    // 뺀 뒤에 다시 고를 수 있고, 답은 세 개가 다 차야 올라간다.
+    expect(submitted, isEmpty);
+    await tester.tap(find.widgetWithText(OutlinedButton, '의자'));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(OutlinedButton, '사과'));
+    await tester.pump();
+
+    expect((submitted.single as SequenceAnswer).words, ['바다', '의자', '사과']);
+  });
+
+  testWidgets('순서를 묻는 과제에서는 고른 단어가 꺼진 채로 남는다', (tester) async {
+    // 고른 것이 순서열이라 중간을 빼면 뒤가 밀린다. '하나 지우기'만 쓴다.
+    await tester.pumpWidget(_app());
+
+    await tester.tap(find.text('다 외웠어요'));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(OutlinedButton, '사과'));
+    await tester.pump();
+
+    expect(_enabled(tester, '사과'), isFalse);
+    expect(_enabled(tester, '의자'), isTrue);
+  });
+
+  testWidgets('순서를 묻지 않으면 고른 단어도 눌릴 수 있고 색으로 구별된다', (tester) async {
+    // 누를 수 있게만 해 두고 모양을 그대로 두면, 무엇을 골랐는지 버튼만
+    // 봐서는 알 수 없다 — 꺼져서 회색이던 것이 단서였기 때문이다.
+    await tester.pumpWidget(_app(ordered: false));
+
+    await tester.tap(find.text('다 외웠어요'));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(OutlinedButton, '사과'));
+    await tester.pump();
+
+    expect(_enabled(tester, '사과'), isTrue);
+    expect(_background(tester, '사과'), isNotNull);
+    expect(_background(tester, '의자'), isNull);
   });
 }
