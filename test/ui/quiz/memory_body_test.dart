@@ -1,0 +1,153 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:just_study/domain/generators/question_generator.dart';
+import 'package:just_study/domain/models/answer.dart';
+import 'package:just_study/domain/models/question.dart';
+import 'package:just_study/domain/models/quiz_type.dart';
+import 'package:just_study/ui/core/themes/theme.dart';
+import 'package:just_study/ui/quiz/view_models/quiz_viewmodel.dart';
+import 'package:just_study/ui/quiz/widgets/memory_body.dart';
+import 'package:just_study/ui/quiz/widgets/quiz_screen.dart';
+
+const _words = ['사과', '의자', '바다'];
+const _options = ['바다', '나무', '사과', '가방', '의자', '창문'];
+
+/// 보통 난이도(단어 5개). 버튼이 화면에 들어오는지 보는 테스트가 쓴다 —
+/// 단어가 3개면 아래에 둬도 보이기 때문에 3개로는 그 사고를 못 본다.
+const _fiveWords = ['사과', '의자', '바다', '연필', '구름'];
+const _fiveOptions = [
+  '바다', '나무', '사과', '가방', '의자', '창문', '연필', '구름',
+];
+
+/// 늘 같은 보통 난이도 문제(단어 5개)를 내는 생성기.
+class _FixedMemoryGenerator implements QuestionGenerator {
+  @override
+  Question next() => const MemoryQuestion(
+        words: _fiveWords,
+        options: _fiveOptions,
+      );
+}
+
+/// 노출·입력 두 단계가 모두 기본 뷰포트(800x600)보다 길어질 수 있다.
+/// 실제 앱도 `SingleChildScrollView` 안에 있다([QuizScreen]).
+Widget _app({
+  bool ordered = true,
+  List<Answer>? submitted,
+  List<String> words = _words,
+  List<String> options = _options,
+}) =>
+    MaterialApp(
+      theme: AppTheme.lightTheme,
+      home: Scaffold(
+        body: SingleChildScrollView(
+          child: MemoryBody(
+            question: MemoryQuestion(
+              words: words,
+              options: options,
+              ordered: ordered,
+            ),
+            onSubmit: (answer) => submitted?.add(answer),
+          ),
+        ),
+      ),
+    );
+
+void main() {
+  testWidgets('노출 중에는 바로 풀기 버튼이 보인다', (tester) async {
+    await tester.pumpWidget(_app());
+
+    expect(find.text('10초 동안 외워 주세요'), findsOneWidget);
+    expect(find.text('다 외웠어요'), findsOneWidget);
+
+    // 64px는 장식이 아니다 — 손가락이 정확하지 않아도 눌려야 한다.
+    expect(
+      tester.getSize(find.widgetWithText(FilledButton, '다 외웠어요')).height,
+      AppTheme.minTapHeight,
+    );
+  });
+
+  testWidgets('바로 풀기를 누르면 그 자리에서 입력 단계로 간다', (tester) async {
+    await tester.pumpWidget(_app());
+
+    await tester.tap(find.text('다 외웠어요'));
+    await tester.pump();
+
+    expect(find.text('본 순서대로 눌러 주세요'), findsOneWidget);
+    expect(find.text('다 외웠어요'), findsNothing);
+    expect(find.textContaining('초 동안 외워 주세요'), findsNothing);
+  });
+
+  testWidgets('버튼을 안 눌러도 10초가 지나면 입력 단계로 간다', (tester) async {
+    await tester.pumpWidget(_app());
+
+    await tester.pump(const Duration(seconds: 10));
+
+    expect(find.text('본 순서대로 눌러 주세요'), findsOneWidget);
+    expect(find.text('다 외웠어요'), findsNothing);
+  });
+
+  testWidgets('단어가 같은 다음 문제가 와도 노출이 다시 시작된다', (tester) async {
+    // 값으로 같고 인스턴스로 다른 두 문제. `const`로 쓰면 Dart가 같은
+    // 인스턴스로 합쳐 버려(canonicalization) 이 테스트가 아무것도 보지
+    // 않으므로, 리스트를 새로 만들어 인스턴스를 갈라 둔다.
+    MemoryQuestion sameWords() => MemoryQuestion(
+          words: List<String>.of(_words),
+          options: List<String>.of(_options),
+        );
+
+    final first = sameWords();
+    final second = sameWords();
+    expect(identical(first, second), isFalse, reason: '테스트 전제');
+
+    Widget app(MemoryQuestion q) => MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: MemoryBody(question: q, onSubmit: (_) {}),
+            ),
+          ),
+        );
+
+    await tester.pumpWidget(app(first));
+    await tester.tap(find.text('다 외웠어요'));
+    await tester.pump();
+    expect(find.text('본 순서대로 눌러 주세요'), findsOneWidget);
+
+    // 같은 위젯 자리에 다음 문제를 넣는다. Key를 주지 않으므로 element가
+    // 재사용되고 didUpdateWidget이 불린다 — quiz_body가 Key를
+    // identityHashCode로 만드는 것과 같은 상황이다.
+    await tester.pumpWidget(app(second));
+    await tester.pump();
+
+    expect(find.text('10초 동안 외워 주세요'), findsOneWidget,
+        reason: '단어가 같다고 노출을 건너뛰면 안 보여준 단어를 맞히라고 하게 된다');
+
+    // 글자만 보면 안 된다 — `_remaining`만 되돌리고 타이머를 다시 켜지
+    // 않으면 '10초'에서 멈춘 채로 영원히 노출 화면이 된다.
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('9초 동안 외워 주세요'), findsOneWidget);
+  });
+
+  testWidgets('실제 화면에서도 스크롤 없이 버튼을 누를 수 있다', (tester) async {
+    // 이 테스트만 QuizScreen을 통째로 세운다. MemoryBody만 세우면 앱바와
+    // 문제 번호·진행 막대가 빠져서 같은 내용이 100px 가까이 짧아지고, 버튼이
+    // 화면 밖으로 밀리는 것을 못 본다 — 실제로 밀리는 것은 그 틀 안에서다.
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.lightTheme,
+      home: QuizScreen(
+        type: QuizType.memory,
+        viewModel: QuizViewModel(generator: _FixedMemoryGenerator()),
+      ),
+    ));
+
+    final button = find.widgetWithText(FilledButton, '다 외웠어요');
+    expect(tester.getBottomRight(button).dy, lessThan(600),
+        reason: '버튼이 화면 밖이면 10초를 세는 동안 스크롤을 해야 누를 수 있다');
+
+    // ensureVisible을 부르지 않는다 — 스크롤 없이 닿아야 하는 것이 요점이다.
+    await tester.tap(button);
+    await tester.pump();
+
+    expect(find.text('본 순서대로 눌러 주세요'), findsOneWidget);
+  });
+}
