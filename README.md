@@ -84,7 +84,7 @@
 ## 어떻게 만들었나
 
 **Flutter 3.41 / Dart 3 · provider · go_router · Firebase Hosting**
-`lib` 32파일, 테스트 **121개**.
+`lib` 32파일, 테스트 **130개**.
 
 ### 레이어
 
@@ -158,7 +158,7 @@ lib/
 ```bash
 flutter pub get
 flutter run -d chrome     # 실행
-flutter test              # 121개
+flutter test              # 130개
 flutter analyze           # No issues found
 ```
 
