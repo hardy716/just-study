@@ -15,6 +15,7 @@ void main() {
         factory.create(QuizType.arithmetic).next(), isA<ArithmeticQuestion>());
     expect(factory.create(QuizType.memory).next(), isA<MemoryQuestion>());
     expect(factory.create(QuizType.word).next(), isA<MemoryQuestion>());
+    expect(factory.create(QuizType.color).next(), isA<ColorQuestion>());
   });
 
   test('시드를 넘기면 같은 문제가 나온다', () {
@@ -76,5 +77,24 @@ void main() {
         as MemoryQuestion;
 
     expect(q.exposure, const Duration(seconds: 10));
+  });
+
+  test('색깔 고르기는 색 문제를 낸다', () {
+    final q = factory.create(QuizType.color).next() as ColorQuestion;
+
+    expect(q.choices, hasLength(5));
+    expect(q.choices, contains(q.word));
+  });
+
+  test('색깔 고르기도 난이도가 전달된다', () {
+    final easy = factory.create(QuizType.color, difficulty: Difficulty.easy)
+        .next() as ColorQuestion;
+    final hard = factory.create(QuizType.color, difficulty: Difficulty.hard)
+        .next() as ColorQuestion;
+
+    expect(easy.isCongruent, isTrue, reason: '쉬움은 글자 색이 낱말과 같다');
+    expect(hard.isCongruent, isFalse);
+    expect(hard.choices, contains(hard.word.neighbor),
+        reason: '어려움은 이웃 색이 보기에 있다');
   });
 }

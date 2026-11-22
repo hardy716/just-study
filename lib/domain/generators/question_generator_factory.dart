@@ -4,6 +4,7 @@ import '../models/difficulty.dart';
 import '../models/quiz_type.dart';
 import 'arithmetic_question_generator.dart';
 import 'clock_question_generator.dart';
+import 'color_question_generator.dart';
 import 'memory_question_generator.dart';
 import 'question_generator.dart';
 
@@ -43,6 +44,11 @@ class QuestionGeneratorFactory {
         QuizType.word => MemoryQuestionGenerator(
             difficulty: difficulty,
             ordered: false,
+            random: _random,
+          ),
+
+        QuizType.color => ColorQuestionGenerator(
+            difficulty: difficulty,
             random: _random,
           ),
       };

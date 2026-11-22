@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:just_study/domain/models/difficulty.dart';
 import 'package:just_study/domain/models/quiz_type.dart';
 import 'package:just_study/routing/routes.dart';
+import 'package:just_study/ui/core/themes/theme.dart';
 import 'package:just_study/ui/home/widgets/home_screen.dart';
 
 import '../../support/fake_settings.dart';
@@ -30,11 +31,17 @@ import '../../support/fake_settings.dart';
     ],
   );
 
-  return (app: withTheme(MaterialApp.router(routerConfig: router)), visited: visited);
+  return (
+    app: withTheme(MaterialApp.router(
+      theme: AppTheme.lightTheme,
+      routerConfig: router,
+    )),
+    visited: visited,
+  );
 }
 
 void main() {
-  testWidgets('유형 버튼 넷과 난이도 셋이 모두 보인다', (tester) async {
+  testWidgets('유형 버튼 다섯과 난이도 셋이 모두 보인다', (tester) async {
     await tester.pumpWidget(harness().app);
 
     for (final type in QuizType.values) {
@@ -105,5 +112,31 @@ void main() {
     expect(a.visited.single, '/quiz/memory?level=normal');
     expect(b.visited.single, '/quiz/word?level=normal');
     expect(a.visited.single, isNot(b.visited.single));
+  });
+
+  testWidgets('다섯 번째 버튼까지 화면 안에 들어온다', (tester) async {
+    // 간격을 줄이기 전에는 625px이었다 — 화면(600) 밖이다. 이 테스트는
+    // 하네스가 AppTheme를 쓸 때만 뜻이 있다. 테마 없이 재면 버튼이 48px로
+    // 그려져 간격을 어떻게 두든 통과한다.
+    await tester.pumpWidget(harness().app);
+
+    final last = find.widgetWithText(FilledButton, QuizType.values.last.label);
+
+    expect(tester.getBottomRight(last).dy, lessThan(600),
+        reason: '마지막 버튼이 화면 밖이면 스크롤해야 누를 수 있다');
+  });
+
+  testWidgets('버튼 높이는 줄이지 않았다', (tester) async {
+    // 자리를 만든 방법이 "버튼을 작게"가 아니라 "간격을 좁게"여야 한다.
+    // 64px은 손가락이 정확하지 않아도 눌리라고 정해 둔 값이다.
+    await tester.pumpWidget(harness().app);
+
+    for (final type in QuizType.values) {
+      expect(
+        tester.getSize(find.widgetWithText(FilledButton, type.label)).height,
+        AppTheme.minTapHeight,
+        reason: type.label,
+      );
+    }
   });
 }

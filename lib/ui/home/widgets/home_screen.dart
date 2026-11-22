@@ -72,19 +72,27 @@ class _HomeScreenState extends State<HomeScreen> {
                     style: Theme.of(context).textTheme.headlineMedium,
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 32),
+                  // 여백 셋을 함께 줄였다(32·32·16 → 24·24·8). 유형이
+                  // 다섯이 되면서 800x600에서 마지막 버튼의 아래 끝이
+                  // 625px — 화면 밖으로 25px 나갔다. 간격만 12로 줄여서는
+                  // 609px로 모자라고, 셋을 같이 줄여야 577px로 들어온다.
+                  //
+                  // **버튼 높이(64)는 건드리지 않는다.** 자리를 만드는 방법이
+                  // "버튼을 작게"가 되면 안 된다 — 매일 누르는 자리고,
+                  // 손가락이 정확하지 않다는 전제가 그 숫자다.
+                  const SizedBox(height: 24),
                   _DifficultyPicker(
                     selected: _difficulty,
                     onChanged: (d) => setState(() => _difficulty = d),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 24),
                   for (final type in QuizType.values) ...[
                     FilledButton(
                       onPressed: () =>
                           context.go(Routes.quizOf(type, _difficulty)),
                       child: Text(type.label),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 8),
                   ],
                 ],
               ),
