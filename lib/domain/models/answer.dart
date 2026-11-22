@@ -18,7 +18,11 @@ final class ChoiceAnswer extends Answer {
   final int index;
 }
 
-/// 순서가 있는 답. 길이와 순서가 모두 맞아야 정답이다.
+/// 고른 순서를 그대로 담은 답.
+///
+/// 순서를 채점에 쓸지는 **문제가 정한다**([MemoryQuestion.ordered]) —
+/// 화면은 사람이 누른 순서를 버리지 않고 올리고, 버릴지 말지는 채점의
+/// 일이다. 그래서 '단어 기억하기'도 이 답을 쓴다.
 final class SequenceAnswer extends Answer {
   const SequenceAnswer(this.words);
 

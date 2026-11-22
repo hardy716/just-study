@@ -36,6 +36,12 @@ bool _sameSequence(List<String> expected, List<String> actual) {
 bool _sameWords(List<String> expected, List<String> actual) {
   if (expected.length != actual.length) return false;
 
-  final picked = actual.toSet();
-  return picked.length == actual.length && picked.containsAll(expected);
+  // 다중집합으로 센다. 한쪽에만 중복이 있어도 걸러지고, 중복 거부가
+  // 특수 처리가 아니라 계약에서 따라 나온다.
+  final remaining = List<String>.of(expected);
+  for (final word in actual) {
+    if (!remaining.remove(word)) return false;
+  }
+
+  return true;
 }

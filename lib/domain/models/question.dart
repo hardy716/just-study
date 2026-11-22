@@ -95,6 +95,11 @@ final class ArithmeticQuestion extends Question {
 /// [ClockQuestion.showMeridiem]과 같다: 노출 시간, 보기 구성, 오답 개수가
 /// 전부 같고 **판정 하나만** 다르다. 쪼개면 생성기·화면·보기 구성이 두 벌이
 /// 되고, 둘을 같이 고치는 것을 잊는 날이 온다.
+///
+/// **[ClockQuestion]과 달리 `==`를 재정의하지 않는다.** `quiz_body.dart`가
+/// 이 문제의 Key를 `identityHashCode`로 만들기 때문이다 — 값으로 같아지면
+/// 단어가 우연히 겹친 다음 문제에서 노출 타이머가 다시 시작되지 않고,
+/// 안 보여준 단어를 맞히라고 하게 된다. 아무 오류도 나지 않는다.
 final class MemoryQuestion extends Question {
   const MemoryQuestion({
     required this.words,

@@ -74,7 +74,7 @@ void main() {
       ordered: false,
     );
 
-    test('순서까지 같으면 정답', () {
+    test('본 순서 그대로 골라도 정답', () {
       expect(
         isCorrect(
             question, const SequenceAnswer(['사과', '의자', '바다', '연필', '구름'])),
@@ -100,6 +100,18 @@ void main() {
 
     test('개수가 모자라면 오답', () {
       expect(isCorrect(question, const SequenceAnswer(['사과', '의자'])), isFalse);
+    });
+
+    test('개수가 많으면 오답', () {
+      // 화면은 다 고른 순간 제출하므로 지금은 닿지 않는다. 채점이 화면의
+      // 그 성질에 기대지 않는다는 것을 고정해 둔다.
+      expect(
+        isCorrect(
+          question,
+          const SequenceAnswer(['사과', '의자', '바다', '연필', '구름', '나무']),
+        ),
+        isFalse,
+      );
     });
 
     test('같은 단어를 두 번 고르면 개수가 맞아도 오답', () {
