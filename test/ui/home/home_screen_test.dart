@@ -99,8 +99,6 @@ void main() {
 
     final b = harness();
     await tester.pumpWidget(b.app);
-    await tester.ensureVisible(find.text(QuizType.word.label));
-    await tester.pump();
     await tester.tap(find.text(QuizType.word.label));
     await tester.pumpAndSettle();
 
