@@ -88,19 +88,35 @@ final class ArithmeticQuestion extends Question {
   String toString() => 'ArithmeticQuestion($expression = $answer)';
 }
 
-/// 단어 5개를 보여준 뒤 순서대로 고르게 하는 문제.
+/// 단어를 보여준 뒤 보기에서 고르게 하는 문제.
+///
+/// 두 과제가 이 하나를 공유한다 — [ordered]가 true면 '순서 기억하기',
+/// false면 '단어 기억하기'다. 클래스를 둘로 쪼개지 않은 이유는
+/// [ClockQuestion.showMeridiem]과 같다: 노출 시간, 보기 구성, 오답 개수가
+/// 전부 같고 **판정 하나만** 다르다. 쪼개면 생성기·화면·보기 구성이 두 벌이
+/// 되고, 둘을 같이 고치는 것을 잊는 날이 온다.
 final class MemoryQuestion extends Question {
   const MemoryQuestion({
     required this.words,
     required this.options,
+    this.ordered = true,
     this.exposure = const Duration(seconds: 10),
   });
 
-  /// 외워야 할 단어 5개. **이 순서가 정답이다.**
+  /// 외워야 할 단어. 난이도에 따라 3·5·7개다.
+  ///
+  /// [ordered]가 true면 **이 순서가 정답이다.** false면 순서는 보지 않고
+  /// 같은 단어가 다 나왔는지만 본다.
   final List<String> words;
 
-  /// 입력 단계에서 뿌릴 보기 8개. [words] 전부와 오답 3개가 섞여 있다.
+  /// 입력 단계에서 뿌릴 보기. [words] 전부와 오답 3개가 섞여 있다.
   final List<String> options;
+
+  /// 순서까지 맞혀야 하는가.
+  ///
+  /// 기본이 true인 이유는 먼저 있던 과제가 '순서 기억하기'라서다 —
+  /// 이 값을 적지 않은 자리는 모두 그 과제를 뜻한다.
+  final bool ordered;
 
   /// 단어를 보여주는 시간.
   ///
@@ -110,5 +126,6 @@ final class MemoryQuestion extends Question {
   final Duration exposure;
 
   @override
-  String toString() => 'MemoryQuestion(${words.join(',')})';
+  String toString() =>
+      'MemoryQuestion(${ordered ? '순서' : '단어'}: ${words.join(',')})';
 }

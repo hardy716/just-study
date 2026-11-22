@@ -67,6 +67,51 @@ void main() {
     });
   });
 
+  group('단어 기억 (순서 무관)', () {
+    const question = MemoryQuestion(
+      words: ['사과', '의자', '바다', '연필', '구름'],
+      options: ['구름', '의자', '사과', '나무', '바다', '가방', '연필', '창문'],
+      ordered: false,
+    );
+
+    test('순서까지 같으면 정답', () {
+      expect(
+        isCorrect(
+            question, const SequenceAnswer(['사과', '의자', '바다', '연필', '구름'])),
+        isTrue,
+      );
+    });
+
+    test('단어가 같으면 순서가 달라도 정답', () {
+      expect(
+        isCorrect(
+            question, const SequenceAnswer(['구름', '연필', '바다', '의자', '사과'])),
+        isTrue,
+      );
+    });
+
+    test('하나라도 다른 단어가 섞이면 오답', () {
+      expect(
+        isCorrect(
+            question, const SequenceAnswer(['사과', '의자', '바다', '연필', '나무'])),
+        isFalse,
+      );
+    });
+
+    test('개수가 모자라면 오답', () {
+      expect(isCorrect(question, const SequenceAnswer(['사과', '의자'])), isFalse);
+    });
+
+    test('같은 단어를 두 번 고르면 개수가 맞아도 오답', () {
+      // 화면이 중복 선택을 막고 있지만 채점이 거기에 기대지는 않는다.
+      expect(
+        isCorrect(
+            question, const SequenceAnswer(['사과', '사과', '바다', '연필', '구름'])),
+        isFalse,
+      );
+    });
+  });
+
   test('문제와 답의 종류가 어긋나면 오답', () {
     expect(
       isCorrect(const ClockQuestion(hour24: 15, minute: 5), const ChoiceAnswer(0)),
