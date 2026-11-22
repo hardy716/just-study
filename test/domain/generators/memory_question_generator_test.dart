@@ -70,4 +70,28 @@ void main() {
 
     expect(bank, containsAll(g.next().options));
   });
+
+  test('기본은 순서를 묻는 문제다', () {
+    for (final d in Difficulty.values) {
+      expect(gen(d).next().ordered, isTrue, reason: '$d');
+    }
+  });
+
+  test('ordered: false면 순서를 묻지 않는 문제를 낸다', () {
+    final g = MemoryQuestionGenerator(
+      difficulty: Difficulty.easy,
+      ordered: false,
+      random: Random(7),
+    );
+
+    for (var i = 0; i < 100; i++) {
+      final q = g.next();
+
+      // 순서만 빠진다 — 단어 수, 보기 수, 노출 시간은 그대로다.
+      expect(q.ordered, isFalse);
+      expect(q.words, hasLength(3));
+      expect(q.options, hasLength(6));
+      expect(q.exposure, const Duration(seconds: 10));
+    }
+  });
 }
