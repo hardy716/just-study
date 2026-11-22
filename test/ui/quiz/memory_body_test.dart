@@ -296,4 +296,103 @@ void main() {
     expect(_background(tester, '사과'), isNotNull);
     expect(_background(tester, '의자'), isNull);
   });
+
+  testWidgets('좁은 화면에서도 노출 화면이 넘치지 않는다', (tester) async {
+    // Wrap을 Row로 "정리"하면 360px 폭에서 넘친다. 테스트가 없으면 그
+    // 변경이 초록으로 지나간다.
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(_app(words: _fiveWords, options: _fiveOptions));
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('다 외웠어요'), findsOneWidget);
+  });
+
+  testWidgets('어두운 테마에서도 고른 단어를 알아볼 수 있다', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.darkTheme,
+      home: Scaffold(
+        body: SingleChildScrollView(
+          child: MemoryBody(
+            question: const MemoryQuestion(
+              words: _words,
+              options: _options,
+              ordered: false,
+            ),
+            onSubmit: _ignore,
+          ),
+        ),
+      ),
+    ));
+
+    await tester.tap(find.text('다 외웠어요'));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(OutlinedButton, '사과'));
+    await tester.pump();
+
+    expect(_background(tester, '사과'), isNotNull);
+    expect(_background(tester, '의자'), isNull);
+  });
+
+  testWidgets('고른 단어는 스크린리더에도 고른 것으로 보인다', (tester) async {
+    // 꺼지지 않으니 isEnabled가 단서가 되지 못한다. selected를 직접 준다 —
+    // 이것이 없으면 화면을 못 보는 사람에게 고른 단어와 안 고른 단어가
+    // 완전히 같게 보인다.
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(_app(ordered: false));
+
+    await tester.tap(find.text('다 외웠어요'));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(OutlinedButton, '사과'));
+    await tester.pump();
+
+    expect(
+      tester.getSemantics(find.widgetWithText(OutlinedButton, '사과')),
+      matchesSemantics(
+        label: '사과',
+        isSelected: true,
+        hasSelectedState: true,
+        hasTapAction: true,
+        hasFocusAction: true,
+        isButton: true,
+        hasEnabledState: true,
+        isEnabled: true,
+        isFocusable: true,
+      ),
+    );
+
+    handle.dispose();
+  });
+
+  testWidgets('순서를 묻는 과제는 고른 단어를 선택됨으로 표시하지 않는다', (tester) async {
+    // 뺄 수 없는 과제는 버튼이 꺼지는 쪽으로 상태를 알린다 — selected를
+    // 더 얹으면 두 단서가 겹쳐 뜻이 흐려진다.
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(_app());
+
+    await tester.tap(find.text('다 외웠어요'));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(OutlinedButton, '사과'));
+    await tester.pump();
+
+    expect(
+      tester.getSemantics(find.widgetWithText(OutlinedButton, '사과')),
+      matchesSemantics(
+        label: '사과',
+        hasTapAction: false,
+        hasFocusAction: true,
+        isButton: true,
+        hasEnabledState: true,
+        isEnabled: false,
+        isFocusable: true,
+      ),
+    );
+
+    handle.dispose();
+  });
 }
+
+void _ignore(Answer _) {}

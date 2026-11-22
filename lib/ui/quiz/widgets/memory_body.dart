@@ -199,23 +199,11 @@ class _MemoryBodyState extends State<MemoryBody> {
           alignment: WrapAlignment.center,
           children: [
             for (final word in widget.question.options)
-              OutlinedButton(
-                // 순서를 묻지 않으면 고른 뒤에도 눌린다 — 그게 빼는 길이다.
-                onPressed: _picked.contains(word) && !_canUnpick
-                    ? null
-                    : () => _pick(word),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(140, 64),
-                  // 꺼지지 않으니 회색으로 구별되지 않는다. 고른 것에 색을
-                  // 채워 무엇을 골랐는지 버튼만 봐도 알 수 있게 한다.
-                  backgroundColor: _picked.contains(word) && _canUnpick
-                      ? Theme.of(context).colorScheme.secondaryContainer
-                      : null,
-                  foregroundColor: _picked.contains(word) && _canUnpick
-                      ? Theme.of(context).colorScheme.onSecondaryContainer
-                      : null,
-                ),
-                child: Text(word, style: const TextStyle(fontSize: 24)),
+              _OptionButton(
+                word: word,
+                picked: _picked.contains(word),
+                canUnpick: _canUnpick,
+                onPressed: () => _pick(word),
               ),
           ],
         ),
@@ -225,6 +213,71 @@ class _MemoryBodyState extends State<MemoryBody> {
           child: const Text('하나 지우기'),
         ),
       ],
+    );
+  }
+}
+
+/// 보기 단어 하나.
+///
+/// 고른 것을 알아보게 하는 일이 여기서 까다롭다. 원래는 고른 버튼을 꺼서
+/// (`onPressed: null`) 회색이 되게 했고, 그 '꺼짐'이 눈에도 스크린리더에도
+/// 단서였다. 순서를 묻지 않는 과제는 고른 것을 다시 눌러 빼야 하므로 버튼을
+/// 켜 둬야 하는데, 그러면 **두 단서가 한꺼번에 사라진다.**
+///
+/// 그래서 셋을 직접 준다 — 채운 색, 굵은 테두리, 그리고 [Semantics.selected].
+/// 색만으로는 부족하다: 채운 색과 안 채운 버튼의 바탕은 명도 대비가 1.23:1로,
+/// 상태를 알리는 데 필요한 3:1(WCAG 1.4.11)에 한참 못 미친다. 테두리가 그
+/// 몫을 하고, `selected`가 화면을 못 보는 사람 몫을 한다.
+///
+/// [MergeSemantics]로 감싸는 이유도 그 셋째 몫 때문이다. `OutlinedButton`은
+/// 자기 자신이 시맨틱 경계([Semantics.container])라 바깥의 `selected`가
+/// 그냥 Semantics로만 붙으면 버튼과 **다른** 노드가 되어, 스크린리더는
+/// "버튼"과 "선택됨"을 따로 둘로 읽거나 선택됨 쪽은 아예 건너뛴다. 하나로
+/// 합쳐야 "선택된 사과 버튼"처럼 한 번에 읽힌다.
+class _OptionButton extends StatelessWidget {
+  const _OptionButton({
+    required this.word,
+    required this.picked,
+    required this.canUnpick,
+    required this.onPressed,
+  });
+
+  final String word;
+  final bool picked;
+
+  /// 고른 뒤에도 눌러서 뺄 수 있는가. 순서를 묻지 않는 과제에서만 true다.
+  final bool canUnpick;
+
+  final VoidCallback onPressed;
+
+  /// 고른 것을 **표시**해야 하는가.
+  ///
+  /// 뺄 수 없는 과제에서는 버튼이 꺼지므로 회색이 그 일을 한다. 거기에 색까지
+  /// 칠하면 꺼진 것과 고른 것이 한 버튼에서 겹쳐 보인다.
+  bool get _showAsPicked => picked && canUnpick;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return MergeSemantics(
+      child: Semantics(
+        selected: canUnpick ? picked : null,
+        child: OutlinedButton(
+          // 순서를 묻지 않으면 고른 뒤에도 눌린다 — 그게 빼는 길이다.
+          onPressed: picked && !canUnpick ? null : onPressed,
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(140, 64),
+            backgroundColor: _showAsPicked ? scheme.secondaryContainer : null,
+            foregroundColor:
+                _showAsPicked ? scheme.onSecondaryContainer : null,
+            side: _showAsPicked
+                ? BorderSide(width: 3, color: scheme.primary)
+                : null,
+          ),
+          child: Text(word, style: const TextStyle(fontSize: 24)),
+        ),
+      ),
     );
   }
 }
