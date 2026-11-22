@@ -38,5 +38,12 @@ class QuestionGeneratorFactory {
             difficulty: difficulty,
             random: _random,
           ),
+
+        // 같은 생성기다. 순서를 묻지 않는다는 것만 다르다.
+        QuizType.word => MemoryQuestionGenerator(
+            difficulty: difficulty,
+            ordered: false,
+            random: _random,
+          ),
       };
 }

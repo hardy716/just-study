@@ -14,6 +14,7 @@ void main() {
     expect(
         factory.create(QuizType.arithmetic).next(), isA<ArithmeticQuestion>());
     expect(factory.create(QuizType.memory).next(), isA<MemoryQuestion>());
+    expect(factory.create(QuizType.word).next(), isA<MemoryQuestion>());
   });
 
   test('시드를 넘기면 같은 문제가 나온다', () {
@@ -45,5 +46,35 @@ void main() {
     final q = factory.create(QuizType.memory).next() as MemoryQuestion;
 
     expect(q.words, hasLength(5));
+  });
+
+  test('순서 기억하기는 순서를 묻고, 단어 기억하기는 묻지 않는다', () {
+    final memory = factory.create(QuizType.memory).next() as MemoryQuestion;
+    final word = factory.create(QuizType.word).next() as MemoryQuestion;
+
+    expect(memory.ordered, isTrue);
+    expect(word.ordered, isFalse);
+  });
+
+  test('단어 기억하기도 난이도마다 단어 수가 다르다', () {
+    const counts = {
+      Difficulty.easy: 3,
+      Difficulty.normal: 5,
+      Difficulty.hard: 7,
+    };
+
+    for (final entry in counts.entries) {
+      final q = factory.create(QuizType.word, difficulty: entry.key).next()
+          as MemoryQuestion;
+
+      expect(q.words, hasLength(entry.value), reason: '${entry.key}');
+    }
+  });
+
+  test('단어 기억하기의 노출 시간도 10초다', () {
+    final q = factory.create(QuizType.word, difficulty: Difficulty.hard).next()
+        as MemoryQuestion;
+
+    expect(q.exposure, const Duration(seconds: 10));
   });
 }

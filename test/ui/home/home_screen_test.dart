@@ -34,7 +34,7 @@ import '../../support/fake_settings.dart';
 }
 
 void main() {
-  testWidgets('유형 버튼 셋과 난이도 셋이 모두 보인다', (tester) async {
+  testWidgets('유형 버튼 넷과 난이도 셋이 모두 보인다', (tester) async {
     await tester.pumpWidget(harness().app);
 
     for (final type in QuizType.values) {
