@@ -62,7 +62,13 @@ abstract final class AppTheme {
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(textStyle: const TextStyle(fontSize: 20)),
+        style: TextButton.styleFrom(
+          // 여기만 `Size.fromHeight`가 아니다. 그걸 쓰면 너비가 무한이 되어
+          // 글자만 있는 버튼('하나 지우기', '힌트 보기')이 줄 전체를 차지한다.
+          // 높이 규칙은 그대로 지키되 너비는 내용에 맞춘다.
+          minimumSize: const Size(0, minTapHeight),
+          textStyle: const TextStyle(fontSize: 20),
+        ),
       ),
       inputDecorationTheme: const InputDecorationTheme(
         border: OutlineInputBorder(),

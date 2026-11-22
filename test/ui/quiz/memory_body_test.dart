@@ -393,6 +393,20 @@ void main() {
 
     handle.dispose();
   });
+
+  testWidgets('하나 지우기도 최소 높이를 지킨다', (tester) async {
+    // 글자만 있는 버튼이라 테마가 높이를 정해 주지 않으면 Material 기본값
+    // 48px로 그려진다. 손가락이 정확하지 않다는 전제는 이 버튼에도 똑같다.
+    await tester.pumpWidget(_app(ordered: false));
+
+    await tester.tap(find.text('다 외웠어요'));
+    await tester.pump();
+
+    expect(
+      tester.getSize(find.widgetWithText(TextButton, '하나 지우기')).height,
+      AppTheme.minTapHeight,
+    );
+  });
 }
 
 void _ignore(Answer _) {}
