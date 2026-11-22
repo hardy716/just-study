@@ -139,4 +139,16 @@ void main() {
       );
     }
   });
+
+  testWidgets('색깔 고르기를 누르면 그 주소로 간다', (tester) async {
+    final h = harness();
+    await tester.pumpWidget(h.app);
+
+    await tester.tap(find.text(Difficulty.hard.label));
+    await tester.pump();
+    await tester.tap(find.text(QuizType.color.label));
+    await tester.pumpAndSettle();
+
+    expect(h.visited.single, '/quiz/color?level=hard');
+  });
 }
