@@ -103,6 +103,7 @@ void main() {
       'ClockQuestionGenerator',
       'ArithmeticQuestionGenerator',
       'MemoryQuestionGenerator',
+      'ColorQuestionGenerator',
     ];
     final allowed = {
       'lib/config/dependencies.dart',
@@ -111,6 +112,7 @@ void main() {
       'lib/domain/generators/clock_question_generator.dart',
       'lib/domain/generators/arithmetic_question_generator.dart',
       'lib/domain/generators/memory_question_generator.dart',
+      'lib/domain/generators/color_question_generator.dart',
     };
 
     // 비공허성 가드 — 허용 목록의 파일이 실제로 존재하는가.

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_study/domain/generators/question_generator.dart';
+import 'package:just_study/domain/models/color_name.dart';
 import 'package:just_study/domain/models/question.dart';
 import 'package:just_study/domain/models/quiz_type.dart';
 import 'package:just_study/ui/quiz/view_models/quiz_viewmodel.dart';
@@ -15,6 +16,22 @@ class _FixedArithmeticGenerator implements QuestionGenerator {
         isAddition: true,
         choices: [75, 83, 85, 86, 95],
         answerIndex: 2,
+      );
+}
+
+/// 늘 보라색으로 쓴 「초록」을 내는 생성기. 정답은 0번, 글자 색은 1번 자리다.
+class _FixedColorGenerator implements QuestionGenerator {
+  @override
+  Question next() => const ColorQuestion(
+        word: ColorName.green,
+        ink: ColorName.purple,
+        choices: [
+          ColorName.green,
+          ColorName.purple,
+          ColorName.lime,
+          ColorName.red,
+          ColorName.sky,
+        ],
       );
 }
 
@@ -98,5 +115,35 @@ void main() {
 
     // dispose된 ChangeNotifier에 리스너를 달면 던진다 — 끊겼다는 증거다.
     expect(() => viewModel.addListener(() {}), throwsFlutterError);
+  });
+
+  testWidgets('색깔 고르기도 화면에 뜨고, 글자 색을 고르면 그 힌트가 나온다', (tester) async {
+    // quiz_body.dart의 ColorQuestion 분기를 지나가는 유일한 테스트다.
+    // 채점·힌트·위젯은 각각 테스트가 있는데, 그 셋을 잇는 switch 한 줄만
+    // 아무도 보지 않는다 — 비어 있으면 "열었더니 빈 화면"을 손으로
+    // 브라우저를 열어야만 안다.
+    await tester.pumpWidget(MaterialApp(
+      home: QuizScreen(
+        type: QuizType.color,
+        viewModel: QuizViewModel(
+          generator: _FixedColorGenerator(),
+          totalQuestions: 10,
+        ),
+      ),
+    ));
+
+    expect(find.text('초록'), findsOneWidget);
+
+    // 1번 자리가 글자 색(보라)이다 — 가장 흔한 오답.
+    await tester.tap(find.byKey(const ValueKey('swatch-1')));
+    await tester.pump();
+
+    // 힌트 버튼은 보기 아래라 기본 뷰포트 밖이다(이 파일 60행 참고).
+    final hintButton = find.text('힌트 보기');
+    await tester.ensureVisible(hintButton);
+    await tester.tap(hintButton);
+    await tester.pump();
+
+    expect(find.textContaining('글자 색에 끌리셨습니다'), findsOneWidget);
   });
 }
