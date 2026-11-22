@@ -122,6 +122,22 @@ void main() {
         isFalse,
       );
     });
+    test('보여준 단어에 중복이 있어도 안 보여준 단어는 통과하지 못한다', () {
+      // 생성기는 서로 다른 단어만 뽑으므로 앱에서는 닿지 않는다. 단어
+      // 은행을 주입받는 생성기가 있어서 테스트로는 닿고, 그때 옛 구현은
+      // 길이가 같고 actual에 중복이 없고 containsAll이 참이라 **틀린
+      // 답에 정답을 줬다** — 보여준 적 없는 '연필'이 통과했다.
+      const dupes = MemoryQuestion(
+        words: ['사과', '사과', '바다'],
+        options: ['사과', '바다', '연필', '나무'],
+        ordered: false,
+      );
+
+      expect(
+        isCorrect(dupes, const SequenceAnswer(['사과', '바다', '연필'])),
+        isFalse,
+      );
+    });
   });
 
   test('문제와 답의 종류가 어긋나면 오답', () {
