@@ -73,7 +73,7 @@
 
 <p align="center">
   <img src="docs/images/clock-dark.png"      width="250" alt="시계 읽기 — 어려움">
-  <img src="docs/images/memory-dark.png"     width="250" alt="순서 기억하기 — 어려움">
+  <img src="docs/images/memory-dark.png"     width="250" alt="순서 기억하기 — 어려움, 번호가 붙은 두 열">
   <img src="docs/images/arithmetic-dark.png" width="250" alt="덧셈과 뺄셈">
 </p>
 
