@@ -145,4 +145,16 @@ void main() {
     expect(hint, contains('사과'));
     expect(hint, isNot(contains('의자')));
   });
+
+  test('단어 기억하기 힌트는 순서를 말하지 않는다', () {
+    final hint = hintFor(const MemoryQuestion(
+      words: ['사과', '의자', '바다', '연필', '구름'],
+      options: ['구름', '의자', '사과', '나무', '바다', '가방', '연필', '창문'],
+      ordered: false,
+    ));
+
+    expect(hint, contains('사과'));
+    expect(hint, isNot(contains('의자')));
+    expect(hint, isNot(contains('첫 번째')));
+  });
 }

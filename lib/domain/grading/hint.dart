@@ -3,8 +3,8 @@ import '../models/question.dart';
 
 /// 틀린 뒤에만 보여주는 도움말.
 ///
-/// 답을 알려주지 않는다 — 푸는 방법만 말한다. 기억하기만 첫 단어를 주는데,
-/// 그건 방법을 설명할 수 없는 과제라서다.
+/// 답을 알려주지 않는다 — 푸는 방법만 말한다. 기억하기 두 과제만 단어
+/// 하나를 주는데, 그건 방법을 설명할 수 없는 과제라서다.
 ///
 /// [lastAnswer]를 받는 이유는 **무엇을 틀렸는지에 따라 할 말이 다르기**
 /// 때문이다. 시를 잘못 읽은 사람과 분을 잘못 읽은 사람에게 같은 문구를
@@ -15,7 +15,11 @@ String hintFor(Question question, [Answer? lastAnswer]) => switch (question) {
         '일의 자리끼리 먼저 더해 보세요. 그다음 십의 자리를 더합니다.',
       ArithmeticQuestion() =>
         '일의 자리끼리 먼저 빼 보세요. 모자라면 십의 자리에서 10을 빌려 옵니다.',
-      MemoryQuestion(:final words) => '첫 번째 단어는 "${words.first}"입니다.',
+      // 순서를 보지 않는 과제에 "첫 번째"라고 말하면, 고른 순서가 채점된다고
+      // 읽힌다 — 맞게 고른 사람이 지우고 다시 누르게 된다.
+      MemoryQuestion(ordered: true, :final words) =>
+        '첫 번째 단어는 "${words.first}"입니다.',
+      MemoryQuestion(:final words) => '단어 하나는 "${words.first}"입니다.',
     };
 
 /// 시계 힌트. 틀린 자리를 먼저 찾고 거기에 맞는 말을 한다.
