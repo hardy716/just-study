@@ -26,10 +26,9 @@ void main() {
   test('이웃 관계가 다섯 쌍으로 갈라진다', () {
     // 열 색이 두 개씩 짝을 이뤄야 한다. 셋이 물리면 어려움의 오답
     // 구성이 난이도마다 달라진다.
-    final pairs = {
-      for (final c in ColorName.values)
-        {c.name, c.neighbor.name}.toList()..sort()
-    }.map((p) => p.join('-')).toSet();
+    final pairs = ColorName.values
+        .map((c) => ([c.name, c.neighbor.name]..sort()).join('-'))
+        .toSet();
 
     expect(pairs, hasLength(5));
   });
