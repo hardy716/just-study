@@ -96,10 +96,15 @@ final class ArithmeticQuestion extends Question {
 /// 전부 같고 **판정 하나만** 다르다. 쪼개면 생성기·화면·보기 구성이 두 벌이
 /// 되고, 둘을 같이 고치는 것을 잊는 날이 온다.
 ///
-/// **[ClockQuestion]과 달리 `==`를 재정의하지 않는다.** `quiz_body.dart`가
-/// 이 문제의 Key를 `identityHashCode`로 만들기 때문이다 — 값으로 같아지면
-/// 단어가 우연히 겹친 다음 문제에서 노출 타이머가 다시 시작되지 않고,
-/// 안 보여준 단어를 맞히라고 하게 된다. 아무 오류도 나지 않는다.
+/// **[ClockQuestion]과 달리 `==`를 재정의하지 않는다.** 노출 타이머를 다시
+/// 시작시키는 판단이 전부 **인스턴스 같음**에 걸려 있다 — `quiz_body.dart`의
+/// Key(`identityHashCode`)와 `memory_body.dart`의 `didUpdateWidget`
+/// (`identical`). 셋이 다 값 비교로 바뀌어야 사고가 나므로 한 번에
+/// 무너지지는 않지만, 마지막 한 걸음이 아무것도 안 바꾸는 "정리"처럼
+/// 보인다는 것이 문제다. 무너지면 단어가 우연히 겹친 다음 문제에서 노출이
+/// 건너뛰어지고, 안 보여준 단어를 맞히라고 하게 된다. 아무 오류도 나지
+/// 않는다 — `memory_body_test.dart`의 '단어가 같은 다음 문제' 테스트가
+/// 그것을 잡는다.
 final class MemoryQuestion extends Question {
   const MemoryQuestion({
     required this.words,
