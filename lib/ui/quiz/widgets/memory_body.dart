@@ -194,10 +194,10 @@ class _MemoryBodyState extends State<MemoryBody> {
       for (var i = 0; i < words.length; i += 2) ...[
         Row(
           children: [
-            Expanded(child: _word(words[i])),
+            Expanded(child: _word(context, words[i], i + 1)),
             Expanded(
               child: i + 1 < words.length
-                  ? _word(words[i + 1])
+                  ? _word(context, words[i + 1], i + 2)
                   : const SizedBox.shrink(),
             ),
           ],
@@ -207,11 +207,44 @@ class _MemoryBodyState extends State<MemoryBody> {
     ];
   }
 
-  Widget _word(String word) => Text(
-        word,
-        textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w700),
-      );
+  /// 단어 하나. 순서를 묻는 과제에서는 **몇 번째인지를 함께 적는다.**
+  ///
+  /// 두 열로 놓으면서 생긴 빚이다. 한 줄에 하나일 때는 위에서 아래가 곧
+  /// 차례였는데, 두 열이 되면 가로로 읽을지 세로로 읽을지가 사람마다
+  /// 갈린다 — 전화번호부나 메뉴판은 세로로 읽는다. 세로로 읽은 사람은
+  /// 본인 잘못이 아닌 오답을 받는다.
+  ///
+  /// 번호는 **작고 흐리게** 둔다. 단어보다 커지면 외울 것이 하나 더 느는
+  /// 셈이고, 이 과제가 재려는 것은 단어와 그 차례지 숫자가 아니다.
+  ///
+  /// 순서를 묻지 않는 과제에는 붙이지 않는다. 거기서 번호를 보여 주면
+  /// 순서가 채점된다고 읽혀, 맞게 고른 사람이 지우고 다시 누르게 된다.
+  Widget _word(BuildContext context, String word, int position) {
+    final text = Text(
+      word,
+      textAlign: TextAlign.center,
+      style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w700),
+    );
+
+    if (!widget.question.ordered) return text;
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Text(
+          '$position.',
+          style: TextStyle(
+            fontSize: 22,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(width: 10),
+        text,
+      ],
+    );
+  }
 
   Widget _buildInput(BuildContext context) {
     return Column(

@@ -463,6 +463,36 @@ void main() {
     // 기억하기에서 몇 번째인지 애매해진다.
     expect(at(_sevenWords[6]).dx, at(_sevenWords[0]).dx);
   });
+
+  testWidgets('순서 기억하기는 단어마다 몇 번째인지 적는다', (tester) async {
+    // 두 열로 놓으면서 생긴 빚이다. 가로로 읽을지 세로로 읽을지가 사람마다
+    // 갈리고, 세로로 읽은 사람은 본인 잘못이 아닌 오답을 받는다.
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.lightTheme,
+      home: QuizScreen(
+        type: QuizType.memory,
+        viewModel: QuizViewModel(generator: _FixedHardMemoryGenerator()),
+      ),
+    ));
+
+    for (var i = 1; i <= _sevenWords.length; i++) {
+      expect(find.text('$i.'), findsOneWidget, reason: '$i번째 번호');
+    }
+
+    // 번호는 단어보다 작아야 한다 — 커지면 외울 것이 하나 더 느는 셈이다.
+    final number = tester.widget<Text>(find.text('1.')).style!.fontSize!;
+    final word = tester.widget<Text>(find.text(_sevenWords.first)).style!.fontSize!;
+    expect(number, lessThan(word));
+  });
+
+  testWidgets('단어 기억하기에는 번호를 붙이지 않는다', (tester) async {
+    // 순서를 안 보는 과제에 번호를 보여 주면 순서가 채점된다고 읽힌다.
+    await tester.pumpWidget(_app(ordered: false));
+
+    expect(find.text('1.'), findsNothing);
+    expect(find.text('2.'), findsNothing);
+    expect(find.text(_words.first), findsOneWidget);
+  });
 }
 
 void _ignore(Answer _) {}
