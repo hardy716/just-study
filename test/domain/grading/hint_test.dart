@@ -136,12 +136,15 @@ void main() {
     expect(hint, contains('빼'));
   });
 
-  test('기억하기 힌트는 첫 단어만 알려준다', () {
+  test('순서 기억하기 힌트는 첫 단어를 알려준다', () {
     final hint = hintFor(const MemoryQuestion(
       words: ['사과', '의자', '바다', '연필', '구름'],
       options: ['구름', '의자', '사과', '나무', '바다', '가방', '연필', '창문'],
     ));
 
+    // '첫 번째'까지 봐야 한다 — 단어만 보면 순서 없는 쪽 문구도 통과해서,
+    // ordered 가지를 지워도 테스트가 초록으로 남는다.
+    expect(hint, contains('첫 번째'));
     expect(hint, contains('사과'));
     expect(hint, isNot(contains('의자')));
   });

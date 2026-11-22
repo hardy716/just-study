@@ -19,7 +19,7 @@ String hintFor(Question question, [Answer? lastAnswer]) => switch (question) {
       // 읽힌다 — 맞게 고른 사람이 지우고 다시 누르게 된다.
       MemoryQuestion(ordered: true, :final words) =>
         '첫 번째 단어는 "${words.first}"입니다.',
-      MemoryQuestion(:final words) => '단어 하나는 "${words.first}"입니다.',
+      MemoryQuestion(:final words) => '본 단어 중 하나는 "${words.first}"입니다.',
     };
 
 /// 시계 힌트. 틀린 자리를 먼저 찾고 거기에 맞는 말을 한다.
