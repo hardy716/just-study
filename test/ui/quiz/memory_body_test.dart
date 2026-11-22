@@ -150,4 +150,23 @@ void main() {
 
     expect(find.text('본 순서대로 눌러 주세요'), findsOneWidget);
   });
+
+  testWidgets('보통에서는 외울 단어가 모두 화면에 들어온다', (tester) async {
+    // 버튼을 넣으면서 한 번 깨뜨린 자리다. 단어 위에 버튼이 한 줄을
+    // 차지하자 마지막 단어가 651px로 밀려났다(화면은 600). 10초를 세는
+    // 동안 스크롤해서 단어를 찾게 만들면 외우는 과제가 아니게 된다.
+    //
+    // 어려움(7개)은 이 전에도 넘쳤다 — 그건 이 태스크가 만든 것이 아니라
+    // 따로 볼 일이다.
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.lightTheme,
+      home: QuizScreen(
+        type: QuizType.memory,
+        viewModel: QuizViewModel(generator: _FixedMemoryGenerator()),
+      ),
+    ));
+
+    expect(tester.getBottomRight(find.text(_fiveWords.last)).dy, lessThan(600),
+        reason: '마지막 단어가 화면 밖이면 보여주지 않은 것과 같다');
+  });
 }

@@ -114,21 +114,36 @@ class _MemoryBodyState extends State<MemoryBody> {
   Widget _buildExposure(BuildContext context) {
     return Column(
       children: [
-        Text(
-          '$_remaining초 동안 외워 주세요',
-          style: Theme.of(context).textTheme.bodyLarge,
+        // 카운트다운과 버튼을 한 줄에 둔다. 버튼을 단어 아래에 두면 단어
+        // 5개(보통)부터 화면 밖으로 밀리고, 단어 위에 따로 한 줄을 차지하게
+        // 두면 이번엔 **마지막 단어**가 밀린다(800x600에서 651px). 나란히
+        // 세우면 둘 다 들어온다.
+        //
+        // Row가 아니라 Wrap인 이유는 좁은 화면이다. 둘을 한 줄에 억지로
+        // 세우면 360px 폭에서 넘친다 — Wrap은 그때 버튼을 아래로 내리고,
+        // 좁은 화면은 대신 세로가 길어서 그래도 들어온다.
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 16,
+          runSpacing: 12,
+          children: [
+            Text(
+              '$_remaining초 동안 외워 주세요',
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
+            FilledButton(
+              onPressed: _finishExposure,
+              // 테마의 minimumSize는 높이만 정하고 너비는 무한대로 둔다
+              // (버튼이 늘 한 줄을 다 쓰게). Wrap 안에서는 그게 매번 줄
+              // 하나를 통째로 차지해 글자와 나란히 서지 못하므로, 여기서만
+              // 너비를 내용에 맞춘다.
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 64)),
+              child: const Text('다 외웠어요'),
+            ),
+          ],
         ),
         const SizedBox(height: 16),
-
-        // 단어 아래가 아니라 위다. 아래에 두면 단어 5개부터 버튼이 화면
-        // 밖으로 밀려(800x600에서 top 603px) 10초를 세는 동안 스크롤을
-        // 해야 누를 수 있다. 미리 누를 염려는 없다 — "다 외웠어요"는
-        // 외운 뒤에야 뜻이 생기는 말이다.
-        FilledButton(
-          onPressed: _finishExposure,
-          child: const Text('다 외웠어요'),
-        ),
-        const SizedBox(height: 32),
         for (final word in widget.question.words) ...[
           Text(
             word,
