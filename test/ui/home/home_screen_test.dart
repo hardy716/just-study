@@ -76,4 +76,36 @@ void main() {
 
     expect(h.visited, isEmpty);
   });
+
+  testWidgets('단어 기억하기를 누르면 그 주소로 간다', (tester) async {
+    final h = harness();
+    await tester.pumpWidget(h.app);
+
+    await tester.tap(find.text(Difficulty.easy.label));
+    await tester.pump();
+    await tester.tap(find.text(QuizType.word.label));
+    await tester.pumpAndSettle();
+
+    expect(h.visited.single, '/quiz/word?level=easy');
+  });
+
+  testWidgets('순서 기억하기와 단어 기억하기가 서로 다른 주소로 간다', (tester) async {
+    // 둘이 같은 문제 클래스를 쓰므로, 주소가 겹치면 조용히 한 과제가 된다.
+    // 한쪽만 눌러서는 이것을 못 본다 — 둘 다 눌러 주소를 **비교**해야 한다.
+    final a = harness();
+    await tester.pumpWidget(a.app);
+    await tester.tap(find.text(QuizType.memory.label));
+    await tester.pumpAndSettle();
+
+    final b = harness();
+    await tester.pumpWidget(b.app);
+    await tester.ensureVisible(find.text(QuizType.word.label));
+    await tester.pump();
+    await tester.tap(find.text(QuizType.word.label));
+    await tester.pumpAndSettle();
+
+    expect(a.visited.single, '/quiz/memory?level=normal');
+    expect(b.visited.single, '/quiz/word?level=normal');
+    expect(a.visited.single, isNot(b.visited.single));
+  });
 }
