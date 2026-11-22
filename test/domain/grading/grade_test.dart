@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_study/domain/grading/grade.dart';
 import 'package:just_study/domain/models/answer.dart';
+import 'package:just_study/domain/models/color_name.dart';
 import 'package:just_study/domain/models/question.dart';
 
 void main() {
@@ -157,5 +158,32 @@ void main() {
     final b = MemoryQuestion(words: ['사과', '의자'], options: const ['사과', '의자']);
 
     expect(a == b, isFalse);
+  });
+
+  group('색깔 고르기', () {
+    const question = ColorQuestion(
+      word: ColorName.green,
+      ink: ColorName.purple,
+      choices: [
+        ColorName.purple,
+        ColorName.yellow,
+        ColorName.green,
+        ColorName.blue,
+        ColorName.red,
+      ],
+    );
+
+    test('낱말이 말하는 색을 고르면 정답', () {
+      expect(isCorrect(question, const ChoiceAnswer(2)), isTrue);
+    });
+
+    test('글자에 칠해진 색을 고르면 오답', () {
+      // 이 과제에서 가장 흔한 오답이다 — 눈이 먼저 간 쪽을 고른 것이다.
+      expect(isCorrect(question, const ChoiceAnswer(0)), isFalse);
+    });
+
+    test('엉뚱한 색을 고르면 오답', () {
+      expect(isCorrect(question, const ChoiceAnswer(3)), isFalse);
+    });
   });
 }

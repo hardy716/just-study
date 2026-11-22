@@ -1,3 +1,5 @@
+import 'color_name.dart';
+
 /// 한 문제. 자기 정답을 안다. 채점은 `grading/grade.dart`가 한다 —
 /// 모델이 채점까지 하면 유형을 추가할 때마다 모델을 열어야 한다.
 sealed class Question {
@@ -142,4 +144,47 @@ final class MemoryQuestion extends Question {
   @override
   String toString() =>
       'MemoryQuestion(${ordered ? '순서' : '단어'}: ${words.join(',')})';
+}
+
+/// 낱말이 말하는 색과 글자에 칠해진 색이 어긋나는 문제.
+///
+/// 고르는 것은 **[word]** 다. [ink]는 방해 요소일 뿐이고, 그 어긋남이
+/// 이 과제의 전부다 — 읽은 것과 본 것이 다를 때 읽은 쪽을 붙잡는 일.
+///
+/// 색이 아니라 색 **이름**을 든다. 이 계층은 순수 Dart다.
+final class ColorQuestion extends Question {
+  const ColorQuestion({
+    required this.word,
+    required this.ink,
+    required this.choices,
+  });
+
+  /// 글자로 적히는 낱말. **이것이 정답이다.**
+  final ColorName word;
+
+  /// 글자에 칠해지는 색.
+  ///
+  /// 쉬움에서는 [word]와 같다 — 방해가 없다. 보통·어려움에서는 다르고,
+  /// 보기에도 끼어 있어 고를 때 한 번 더 걸리게 한다.
+  final ColorName ink;
+
+  /// 보기 다섯. [word]가 반드시 들어 있다.
+  ///
+  /// 덧셈과 뺄셈은 보기를 오름차순으로 두지만 여기는 섞는다. 색에는
+  /// 자연스러운 순서가 없어서, 고정 순서를 두면 "늘 세 번째가 정답"
+  /// 같은 자리 외우기가 생긴다.
+  final List<ColorName> choices;
+
+  /// [choices]에서 정답의 자리.
+  ///
+  /// 따로 들지 않고 찾는다 — 들고 있으면 [choices]와 어긋날 수 있고,
+  /// 어긋나면 맞는 답이 오답이 된다.
+  int get answerIndex => choices.indexOf(word);
+
+  /// 낱말과 글자 색이 같은가. 쉬움만 true다.
+  bool get isCongruent => word == ink;
+
+  @override
+  String toString() =>
+      'ColorQuestion(${word.label} 낱말 / ${ink.label} 글자)';
 }

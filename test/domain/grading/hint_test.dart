@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_study/domain/grading/hint.dart';
 import 'package:just_study/domain/models/answer.dart';
+import 'package:just_study/domain/models/color_name.dart';
 import 'package:just_study/domain/models/question.dart';
 
 void main() {
@@ -159,5 +160,41 @@ void main() {
     expect(hint, contains('사과'));
     expect(hint, isNot(contains('의자')));
     expect(hint, isNot(contains('첫 번째')));
+  });
+
+  group('색깔 고르기 힌트', () {
+    const question = ColorQuestion(
+      word: ColorName.green,
+      ink: ColorName.purple,
+      choices: [
+        ColorName.purple,
+        ColorName.yellow,
+        ColorName.green,
+        ColorName.blue,
+        ColorName.red,
+      ],
+    );
+
+    test('아직 틀린 답이 없으면 푸는 법을 알려준다', () {
+      final hint = hintFor(question);
+
+      expect(hint, contains('읽은'));
+      expect(hint, isNot(contains('초록')), reason: '정답을 말하면 안 된다');
+    });
+
+    test('글자 색을 고른 사람에게는 그것을 짚는다', () {
+      // 보기 0번이 글자 색(보라)이다. 가장 흔한 오답이라 할 말이 따로 있다.
+      final hint = hintFor(question, const ChoiceAnswer(0));
+
+      expect(hint, contains('글자 색'));
+      expect(hint, isNot(contains('초록')), reason: '정답을 말하면 안 된다');
+    });
+
+    test('엉뚱한 색을 고른 사람에게는 일반적인 말을 한다', () {
+      final hint = hintFor(question, const ChoiceAnswer(3));
+
+      expect(hint, isNot(contains('끌리셨습니다')));
+      expect(hint, contains('읽은'));
+    });
   });
 }

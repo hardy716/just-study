@@ -20,7 +20,28 @@ String hintFor(Question question, [Answer? lastAnswer]) => switch (question) {
       MemoryQuestion(ordered: true, :final words) =>
         '첫 번째 단어는 "${words.first}"입니다.',
       MemoryQuestion(:final words) => '본 단어 중 하나는 "${words.first}"입니다.',
+      ColorQuestion q => _colorHint(q, lastAnswer),
     };
+
+/// 색깔 고르기 힌트.
+///
+/// 이 과제의 오답은 거의 한 가지다 — 눈이 먼저 간 글자 색을 고르는 것.
+/// 그 사람에게 "읽은 낱말을 고르세요"라고만 하면 자기가 무엇을 했는지
+/// 모른 채 같은 실수를 반복한다. 무엇에 끌렸는지를 먼저 말해 준다.
+String _colorHint(ColorQuestion q, Answer? last) {
+  final pickedInk = last is ChoiceAnswer &&
+      last.index >= 0 &&
+      last.index < q.choices.length &&
+      q.choices[last.index] == q.ink;
+
+  if (pickedInk) {
+    return '글자 색에 끌리셨습니다. 글자가 무슨 색으로 쓰였는지는 보지 마시고, '
+        '읽은 낱말이 말하는 색을 고르세요.';
+  }
+
+  return '글자에 칠해진 색은 답과 상관이 없습니다. 읽은 낱말이 말하는 색을 '
+      '고르면 됩니다.';
+}
 
 /// 시계 힌트. 틀린 자리를 먼저 찾고 거기에 맞는 말을 한다.
 ///

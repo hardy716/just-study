@@ -17,6 +17,9 @@ bool isCorrect(Question question, Answer answer) =>
       (MemoryQuestion q, SequenceAnswer a) => q.ordered
           ? _sameSequence(q.words, a.words)
           : _sameWords(q.words, a.words),
+      // 보기를 고르는 것은 덧셈과 뺄셈과 같다. 다른 것은 무엇이 정답
+      // 자리인가뿐이고, 그건 문제가 안다.
+      (ColorQuestion q, ChoiceAnswer a) => q.answerIndex == a.index,
       _ => false,
     };
 

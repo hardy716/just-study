@@ -5,6 +5,7 @@ import '../../../domain/models/question.dart';
 import '../view_models/quiz_viewmodel.dart';
 import 'arithmetic_choices.dart';
 import 'clock_answer_form.dart';
+import 'color_choices.dart';
 import 'memory_body.dart';
 import 'result_view.dart';
 
@@ -88,6 +89,11 @@ class _Question extends StatelessWidget {
           // 같음을 못 박아 그 날을 막는다.
           MemoryQuestion q => MemoryBody(
               key: ValueKey(identityHashCode(q)),
+              question: q,
+              onSubmit: viewModel.submit,
+            ),
+          ColorQuestion q => ColorChoices(
+              key: ValueKey(q),
               question: q,
               onSubmit: viewModel.submit,
             ),
