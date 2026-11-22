@@ -168,16 +168,50 @@ class _MemoryBodyState extends State<MemoryBody> {
           ],
         ),
         const SizedBox(height: 16),
-        for (final word in widget.question.words) ...[
-          Text(
-            word,
-            style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 16),
-        ],
+        ..._wordRows(),
       ],
     );
   }
+
+  /// 외울 단어를 **두 열로** 놓는다.
+  ///
+  /// 한 줄에 하나씩 놓으면 어려움(7개)에서 마지막 단어가 화면 밖으로 밀린다
+  /// — 800x600에서 732px였다. 10초를 세는 동안 스크롤해서 단어를 찾게 만들면
+  /// 외우는 과제가 아니라 찾는 과제가 된다. 두 열로 놓으면 줄이 넷으로 줄어
+  /// 세 난이도가 모두 한 화면에 들어온다.
+  ///
+  /// 글자 크기는 그대로 40이다. 줄여서 맞추는 쪽이 더 쉬웠겠지만, 읽는 사람이
+  /// 50~60대라는 전제가 먼저다.
+  ///
+  /// `Wrap`이 아니라 `Row`를 쌓는 이유는 **홀수로 남는 마지막 단어** 때문이다.
+  /// `Wrap`은 그것을 가운데에 놓는데, 순서 기억하기에서는 읽는 차례가 곧
+  /// 정답이라 마지막 하나가 가운데 서면 몇 번째인지 애매해진다. 왼쪽 열에
+  /// 고정해 "왼쪽에서 오른쪽, 그다음 아래"가 흔들리지 않게 한다.
+  List<Widget> _wordRows() {
+    final words = widget.question.words;
+
+    return [
+      for (var i = 0; i < words.length; i += 2) ...[
+        Row(
+          children: [
+            Expanded(child: _word(words[i])),
+            Expanded(
+              child: i + 1 < words.length
+                  ? _word(words[i + 1])
+                  : const SizedBox.shrink(),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+      ],
+    ];
+  }
+
+  Widget _word(String word) => Text(
+        word,
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w700),
+      );
 
   Widget _buildInput(BuildContext context) {
     return Column(

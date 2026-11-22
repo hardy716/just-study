@@ -28,6 +28,22 @@ class _FixedMemoryGenerator implements QuestionGenerator {
       );
 }
 
+/// 어려움 난이도(단어 7개). 홀수라 두 열로 놓으면 마지막 하나가 남는다 —
+/// 그 하나가 어디에 서는지가 순서 기억하기에서 중요하다.
+const _sevenWords = ['사과', '의자', '바다', '연필', '구름', '나무', '가방'];
+const _sevenOptions = [
+  '사과', '의자', '바다', '연필', '구름', '나무', '가방', '창문', '시계', '신발',
+];
+
+/// 늘 같은 어려움 문제(단어 7개)를 내는 생성기.
+class _FixedHardMemoryGenerator implements QuestionGenerator {
+  @override
+  Question next() => const MemoryQuestion(
+        words: _sevenWords,
+        options: _sevenOptions,
+      );
+}
+
 /// 노출·입력 두 단계가 모두 기본 뷰포트(800x600)보다 길어질 수 있다.
 /// 실제 앱도 `SingleChildScrollView` 안에 있다([QuizScreen]).
 Widget _app({
@@ -406,6 +422,46 @@ void main() {
       tester.getSize(find.widgetWithText(TextButton, '하나 지우기')).height,
       AppTheme.minTapHeight,
     );
+  });
+
+  testWidgets('어려움에서도 외울 단어가 모두 화면에 들어온다', (tester) async {
+    // 한 줄에 하나씩 놓던 때는 마지막 단어가 732px였다 — 화면은 600이다.
+    // 10초를 세는 동안 스크롤해서 단어를 찾게 만들면 외우는 과제가 아니다.
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.lightTheme,
+      home: QuizScreen(
+        type: QuizType.memory,
+        viewModel: QuizViewModel(generator: _FixedHardMemoryGenerator()),
+      ),
+    ));
+
+    expect(tester.getBottomRight(find.text(_sevenWords.last)).dy,
+        lessThan(600),
+        reason: '마지막 단어가 화면 밖이면 보여주지 않은 것과 같다');
+  });
+
+  testWidgets('단어를 두 열로 놓고, 홀수로 남는 마지막은 왼쪽 열에 둔다', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.lightTheme,
+      home: QuizScreen(
+        type: QuizType.memory,
+        viewModel: QuizViewModel(generator: _FixedHardMemoryGenerator()),
+      ),
+    ));
+
+    Offset at(String word) => tester.getCenter(find.text(word));
+
+    // 1·2번째는 같은 줄의 서로 다른 열.
+    expect(at(_sevenWords[0]).dy, at(_sevenWords[1]).dy);
+    expect(at(_sevenWords[0]).dx, lessThan(at(_sevenWords[1]).dx));
+
+    // 3번째는 다음 줄의 왼쪽 — 읽는 차례가 "오른쪽 다음 아래"여야 한다.
+    expect(at(_sevenWords[2]).dy, greaterThan(at(_sevenWords[0]).dy));
+    expect(at(_sevenWords[2]).dx, at(_sevenWords[0]).dx);
+
+    // 홀수로 남는 7번째는 가운데가 아니라 왼쪽 열. 가운데에 서면 순서
+    // 기억하기에서 몇 번째인지 애매해진다.
+    expect(at(_sevenWords[6]).dx, at(_sevenWords[0]).dx);
   });
 }
 
