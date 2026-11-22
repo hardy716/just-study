@@ -169,4 +169,60 @@ void main() {
     expect(tester.getBottomRight(find.text(_fiveWords.last)).dy, lessThan(600),
         reason: '마지막 단어가 화면 밖이면 보여주지 않은 것과 같다');
   });
+
+  testWidgets('단어 기억하기는 순서를 요구하지 않는다고 안내한다', (tester) async {
+    await tester.pumpWidget(_app(ordered: false));
+
+    await tester.tap(find.text('다 외웠어요'));
+    await tester.pump();
+
+    expect(find.text('본 단어를 모두 눌러 주세요'), findsOneWidget);
+    expect(find.text('본 순서대로 눌러 주세요'), findsNothing);
+  });
+
+  testWidgets('순서를 묻는 과제만 고른 단어를 화살표로 잇는다', (tester) async {
+    await tester.pumpWidget(_app());
+
+    await tester.tap(find.text('다 외웠어요'));
+    await tester.pump();
+    // 탭 사이마다 pump한다 — 고른 단어 버튼은 비활성이 되므로, 다시 그리기
+    // 전에 두 번째를 누르면 옛 트리를 누르는 셈이 된다.
+    await tester.tap(find.widgetWithText(OutlinedButton, '사과'));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(OutlinedButton, '바다'));
+    await tester.pump();
+
+    expect(find.text('사과  →  바다'), findsOneWidget);
+  });
+
+  testWidgets('순서를 묻지 않는 과제는 화살표를 쓰지 않는다', (tester) async {
+    await tester.pumpWidget(_app(ordered: false));
+
+    await tester.tap(find.text('다 외웠어요'));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(OutlinedButton, '사과'));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(OutlinedButton, '바다'));
+    await tester.pump();
+
+    expect(find.text('사과  ·  바다'), findsOneWidget);
+    expect(find.textContaining('→'), findsNothing);
+  });
+
+  testWidgets('단어를 다 고르면 누른 순서대로 답이 올라간다', (tester) async {
+    // 순서를 묻지 않아도 누른 순서대로 올린다 — 순서를 버리는 것은
+    // 채점의 일이고, 화면은 사람이 한 일을 그대로 전한다.
+    final submitted = <Answer>[];
+    await tester.pumpWidget(_app(ordered: false, submitted: submitted));
+
+    await tester.tap(find.text('다 외웠어요'));
+    await tester.pump();
+    for (final word in ['바다', '사과', '의자']) {
+      await tester.tap(find.widgetWithText(OutlinedButton, word));
+      await tester.pump();
+    }
+
+    expect(submitted, hasLength(1));
+    expect((submitted.single as SequenceAnswer).words, ['바다', '사과', '의자']);
+  });
 }

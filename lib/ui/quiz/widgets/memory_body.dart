@@ -107,6 +107,17 @@ class _MemoryBodyState extends State<MemoryBody> {
     setState(() => _picked.removeLast());
   }
 
+  /// 입력 단계의 안내 문구.
+  String get _prompt => widget.question.ordered
+      ? '본 순서대로 눌러 주세요'
+      : '본 단어를 모두 눌러 주세요';
+
+  /// 고른 단어를 잇는 기호.
+  ///
+  /// 순서를 묻지 않는 과제에서 화살표를 쓰면 순서가 채점된다고 읽힌다 —
+  /// 맞게 고른 사람이 지우고 다시 누르게 된다.
+  String get _joiner => widget.question.ordered ? '  →  ' : '  ·  ';
+
   @override
   Widget build(BuildContext context) =>
       _memorizing ? _buildExposure(context) : _buildInput(context);
@@ -159,12 +170,12 @@ class _MemoryBodyState extends State<MemoryBody> {
     return Column(
       children: [
         Text(
-          '본 순서대로 눌러 주세요',
+          _prompt,
           style: Theme.of(context).textTheme.bodyLarge,
         ),
         const SizedBox(height: 16),
         Text(
-          _picked.isEmpty ? '—' : _picked.join('  →  '),
+          _picked.isEmpty ? '—' : _picked.join(_joiner),
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
         ),
