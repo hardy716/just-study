@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:just_study/data/repositories/settings/settings_repository.dart';
 import 'package:just_study/ui/core/view_models/theme_viewmodel.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// 메모리에만 남는 [SettingsRepository]. 화면 테스트가 쓴다.

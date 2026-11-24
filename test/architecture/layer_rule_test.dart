@@ -46,11 +46,19 @@ void main() {
     final files = under('lib/domain/');
     expect(files.length, greaterThan(5)); // 비공허성 가드
 
+    // `material_ui`가 목록에 있는 이유: Flutter 3.47에서 Material이
+    // `package:flutter/material.dart`에서 `package:material_ui/`로 빠져나갔다.
+    // 그 이름만 보고 있으면 이 규칙에 구멍이 난다 — 위젯을 들여와도
+    // `package:flutter/`가 안 보이니 조용히 통과한다.
+    const forbidden = ['package:flutter/', 'package:material_ui/', 'dart:ui'];
+
     final violations = <String>[];
     for (final file in files) {
       for (final line in file.readAsLinesSync()) {
-        if (line.contains('package:flutter/') || line.contains('dart:ui')) {
-          violations.add('${file.path}: ${line.trim()}');
+        for (final token in forbidden) {
+          if (line.contains(token)) {
+            violations.add('${file.path}: ${line.trim()}');
+          }
         }
       }
     }

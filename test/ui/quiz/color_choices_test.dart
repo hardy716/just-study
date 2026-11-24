@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_study/domain/models/answer.dart';
 import 'package:just_study/domain/models/color_name.dart';
@@ -6,6 +5,7 @@ import 'package:just_study/domain/models/question.dart';
 import 'package:just_study/ui/core/themes/quiz_color.dart';
 import 'package:just_study/ui/core/themes/theme.dart';
 import 'package:just_study/ui/quiz/widgets/color_choices.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _question = ColorQuestion(
   word: ColorName.green,

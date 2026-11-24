@@ -12,11 +12,10 @@ import '../../../domain/models/question.dart';
 /// 말한다. 기록을 남기게 되면 이 값과 [elapsed]가 그 재료다.
 class QuizViewModel extends ChangeNotifier {
   QuizViewModel({
-    required QuestionGenerator generator,
+    required this._generator,
     this.totalQuestions = 10,
     DateTime Function()? now,
-  })  : _generator = generator,
-        _now = now ?? DateTime.now {
+  })  : _now = now ?? DateTime.now {
     _current = _generator.next();
     _startedAt = _now();
   }

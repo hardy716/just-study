@@ -18,7 +18,7 @@ import 'question_generator.dart';
 /// [random]은 테스트가 시드를 고정할 때만 넘긴다. 운영 코드는
 /// `const QuestionGeneratorFactory()`를 쓴다.
 class QuestionGeneratorFactory {
-  const QuestionGeneratorFactory({Random? random}) : _random = random;
+  const QuestionGeneratorFactory({this._random});
 
   final Random? _random;
 

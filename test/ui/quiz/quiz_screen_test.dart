@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_study/domain/generators/question_generator.dart';
 import 'package:just_study/domain/models/color_name.dart';
@@ -6,6 +5,7 @@ import 'package:just_study/domain/models/question.dart';
 import 'package:just_study/domain/models/quiz_type.dart';
 import 'package:just_study/ui/quiz/view_models/quiz_viewmodel.dart';
 import 'package:just_study/ui/quiz/widgets/quiz_screen.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 늘 47 + 38 을 내는 생성기. 정답은 85, 보기의 2번 자리다.
 class _FixedArithmeticGenerator implements QuestionGenerator {

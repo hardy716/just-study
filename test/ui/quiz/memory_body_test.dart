@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_study/domain/generators/question_generator.dart';
 import 'package:just_study/domain/models/answer.dart';
@@ -8,6 +7,7 @@ import 'package:just_study/ui/core/themes/theme.dart';
 import 'package:just_study/ui/quiz/view_models/quiz_viewmodel.dart';
 import 'package:just_study/ui/quiz/widgets/memory_body.dart';
 import 'package:just_study/ui/quiz/widgets/quiz_screen.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _words = ['사과', '의자', '바다'];
 const _options = ['바다', '나무', '사과', '가방', '의자', '창문'];

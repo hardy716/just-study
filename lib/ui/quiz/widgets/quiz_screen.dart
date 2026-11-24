@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/difficulty.dart';
 import '../../../domain/models/quiz_type.dart';

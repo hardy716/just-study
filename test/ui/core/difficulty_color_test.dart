@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_study/domain/models/difficulty.dart';
 import 'package:just_study/ui/core/themes/difficulty_color.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// WCAG 명도 대비. 1(같은 색)에서 21(검정과 흰색)까지다.
 double contrastRatio(Color a, Color b) {

@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_study/ui/core/themes/theme.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 버튼 최소 높이. `difficulty_color_test.dart`가 명도 대비를 지키는 것과
 /// 같은 자리다 — 읽는 사람이 50~60대라는 전제를 테스트가 붙들어 둔다.

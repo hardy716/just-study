@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:just_study/domain/models/difficulty.dart';
@@ -6,6 +5,7 @@ import 'package:just_study/domain/models/quiz_type.dart';
 import 'package:just_study/routing/routes.dart';
 import 'package:just_study/ui/core/themes/theme.dart';
 import 'package:just_study/ui/home/widgets/home_screen.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../support/fake_settings.dart';
 

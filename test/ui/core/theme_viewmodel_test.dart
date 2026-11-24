@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_study/data/repositories/settings/settings_repository.dart';
 import 'package:just_study/ui/core/view_models/theme_viewmodel.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 메모리에만 남는 [SettingsRepository].
 class _InMemorySettings implements SettingsRepository {

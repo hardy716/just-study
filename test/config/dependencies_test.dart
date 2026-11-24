@@ -11,13 +11,13 @@
 // 새 의존성을 라우트에 추가하고 여기에 넣지 않으면 이 테스트는 막아주지
 // 못한다 — 목록 자체는 자동으로 자라지 않는다.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_study/config/dependencies.dart';
 import 'package:just_study/data/repositories/settings/settings_repository.dart';
 import 'package:just_study/data/services/shared_preferences_service.dart';
 import 'package:just_study/domain/generators/question_generator_factory.dart';
 import 'package:just_study/ui/core/view_models/theme_viewmodel.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
