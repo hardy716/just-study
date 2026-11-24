@@ -35,6 +35,10 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
+/// 과제 버튼에서 그림이 차지하는 칸의 너비. 반대쪽에도 같은 폭을 비워
+/// 글자가 버튼 전체 기준으로 가운데 서게 한다.
+const _iconSlot = 44.0;
+
 class _HomeScreenState extends State<HomeScreen> {
   late Difficulty _difficulty = widget.initialDifficulty;
 
@@ -98,15 +102,43 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: FilledButton(
                         onPressed: () =>
                             context.go(Routes.quizOf(type, _difficulty)),
-                      // `FilledButton.icon`을 쓰지 않는다. 그건 그림과 글자를
-                      // 묶어 가운데 두는데, 글자 길이가 제각각이라 그림이
-                      // 좌우로 흔들린다. 다섯이 세로로 줄을 이루지 못하면
-                      // 눈이 훑을 기준선이 없어져 그림을 붙인 뜻이 준다.
+                        // `FilledButton.icon`도 `Row`도 쓰지 않고 `Stack`을
+                        // 쓰는 이유가 있다.
+                        //
+                        // `FilledButton.icon`은 그림과 글자를 묶어 가운데
+                        // 두는데, 글자 길이가 제각각이라 그림이 좌우로
+                        // 흔들린다. 다섯이 세로로 줄을 이루지 못하면 눈이
+                        // 훑을 기준선이 없어져 그림을 붙인 뜻이 준다.
+                        //
+                        // `Row`에 `Expanded`를 쓰면 그림은 줄을 서지만 글자가
+                        // 왼쪽으로 붙는다. 이 앱의 글자는 **전부 가운데**라
+                        // 홈만 왼쪽이 되면 그게 또 어긋남이다.
+                        //
+                        // 그래서 그림을 고정 폭 칸에 넣고, 반대쪽에 **같은
+                        // 폭의 빈 칸**을 둔다. 그림은 늘 같은 자리에 서고
+                        // 가운데 남는 자리가 좌우 대칭이라 글자는 버튼 전체
+                        // 기준으로 가운데 선다.
+                        //
+                        // `Stack`으로도 해 봤는데 안 된다. Stack 이 버튼
+                        // 너비가 아니라 글자 크기에 맞춰 줄어들어서
+                        // `left: 0`이 글자의 왼쪽 끝이 되고, 글자 길이에 따라
+                        // 그림이 다시 흔들린다(340·328·316px로 실측됐다).
                         child: Row(
                           children: [
-                            Icon(quizIconOf(type), size: AppTheme.fontTitle),
-                            const SizedBox(width: AppTheme.gapMd),
-                            Expanded(child: Text(type.label)),
+                            SizedBox(
+                              width: _iconSlot,
+                              child: Icon(
+                                quizIconOf(type),
+                                size: AppTheme.fontTitle,
+                              ),
+                            ),
+                            Expanded(
+                              child: Text(
+                                type.label,
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                            const SizedBox(width: _iconSlot),
                           ],
                         ),
                       ),
