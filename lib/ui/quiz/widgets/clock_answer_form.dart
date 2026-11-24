@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/answer.dart';
 import '../../../domain/models/question.dart';
+import '../../core/themes/theme.dart';
+import '../../core/ui/press_feedback.dart';
 import 'clock_face.dart';
 
 /// 시계를 보여주고 시·분을 받는다.
@@ -62,13 +64,13 @@ class _ClockAnswerFormState extends State<ClockAnswerForm> {
         // 이 정보 자체가 없어야 변환 단계가 사라진다.
         if (widget.question.showMeridiem) ...[
           _MeridiemChip(isAfternoon: widget.question.isAfternoon),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppTheme.gapMd),
         ],
         ClockFace(
           hour: widget.question.displayHour,
           minute: widget.question.minute,
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: AppTheme.gapLg),
         if (widget.question.showMeridiem) ...[
           Text(
             widget.question.isAfternoon
@@ -79,18 +81,20 @@ class _ClockAnswerFormState extends State<ClockAnswerForm> {
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppTheme.gapMd),
         ],
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             _NumberBox(controller: _hour, label: '시'),
-            const SizedBox(width: 20),
+            const SizedBox(width: AppTheme.gapMd),
             _NumberBox(controller: _minute, label: '분'),
           ],
         ),
-        const SizedBox(height: 28),
-        FilledButton(onPressed: _submit, child: const Text('확인')),
+        const SizedBox(height: AppTheme.gapLg),
+        PressFeedback(
+          child: FilledButton(onPressed: _submit, child: const Text('확인')),
+        ),
       ],
     );
   }
@@ -114,10 +118,10 @@ class _NumberBox extends StatelessWidget {
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w600),
+            style: const TextStyle(fontSize: AppTheme.fontTitle, fontWeight: FontWeight.w600),
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppTheme.gapSm),
         Text(label, style: Theme.of(context).textTheme.bodyLarge),
       ],
     );
@@ -138,15 +142,15 @@ class _MeridiemChip extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: AppTheme.gapLg, vertical: AppTheme.gapSm),
       decoration: BoxDecoration(
         color: scheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppTheme.radius),
       ),
       child: Text(
         isAfternoon ? '오후' : '오전',
         style: TextStyle(
-          fontSize: 28,
+          fontSize: AppTheme.fontTitle,
           fontWeight: FontWeight.w700,
           color: scheme.onSecondaryContainer,
         ),

@@ -68,6 +68,12 @@ check "sitemap 에 도메인이 붙었다"        "grep -q '$DOMAIN/' public/sit
 check "robots 가 sitemap 을 가리킨다"     "grep -q 'Sitemap: $DOMAIN/sitemap.xml' public/robots.txt"
 check "죽은 packages/ 가 없다"           "! test -d public/packages"
 
+# 이름에 해시가 없는 파일에 immutable 을 걸면 영원히 안 바뀐다. 한 번
+# 겪었다 — main.dart.js 와 flutter_bootstrap.js 에 1년 immutable 이 걸려서
+# 새로 배포해도 방문한 적 있는 브라우저는 옛 번들을 계속 썼다. Flutter 가
+# 파일 이름에 해시를 넣기 전까지는 immutable 을 쓰지 않는다.
+check "캐시에 immutable 이 없다"   "! grep -q immutable firebase.json"
+
 # 비컨은 양쪽에 있거나 양쪽에 없어야 한다. 한쪽만 켜지면 앱 사용량이
 # 통째로 안 잡히는데, 대시보드에 숫자가 보이기 때문에 알아채기 어렵다.
 if [ -n "$TOKEN" ]; then

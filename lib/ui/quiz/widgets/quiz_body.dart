@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/grading/hint.dart';
 import '../../../domain/models/question.dart';
+import '../../core/themes/theme.dart';
 import '../view_models/quiz_viewmodel.dart';
 import 'arithmetic_choices.dart';
 import 'clock_answer_form.dart';
@@ -61,12 +62,12 @@ class _Question extends StatelessWidget {
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodyMedium,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppTheme.gapSm),
         LinearProgressIndicator(
           value: (viewModel.questionNumber - 1) / viewModel.totalQuestions,
           minHeight: 8,
         ),
-        const SizedBox(height: 32),
+        const SizedBox(height: AppTheme.gapLg),
 
         // key에 문제를 넣는다. 문제가 바뀌면 입력 위젯의 State가 새로
         // 만들어져 앞 문제의 입력이 남지 않는다.
@@ -100,23 +101,23 @@ class _Question extends StatelessWidget {
         },
 
         if (viewModel.justWrong) ...[
-          const SizedBox(height: 24),
+          const SizedBox(height: AppTheme.gapLg),
           Text(
             '다시 한 번 해보세요',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 22,
+              fontSize: AppTheme.fontBody,
               fontWeight: FontWeight.w600,
               color: Theme.of(context).colorScheme.error,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppTheme.gapMd),
           if (viewModel.hintVisible)
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppTheme.radius),
               ),
               child: Text(
                 hintFor(question, viewModel.lastWrongAnswer),

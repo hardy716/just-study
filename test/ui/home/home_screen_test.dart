@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:just_study/domain/models/difficulty.dart';
 import 'package:just_study/domain/models/quiz_type.dart';
 import 'package:just_study/routing/routes.dart';
+import 'package:just_study/ui/core/themes/quiz_icon.dart';
 import 'package:just_study/ui/core/themes/theme.dart';
 import 'package:just_study/ui/home/widgets/home_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -124,6 +125,35 @@ void main() {
 
     expect(tester.getBottomRight(last).dy, lessThan(600),
         reason: '마지막 버튼이 화면 밖이면 스크롤해야 누를 수 있다');
+  });
+
+  testWidgets('과제마다 그림이 붙어 있다', (tester) async {
+    // 다섯 버튼이 색도 크기도 모양도 같아서 글자를 읽어야만 구분됐다.
+    await tester.pumpWidget(harness().app);
+
+    for (final type in QuizType.values) {
+      expect(
+        find.descendant(
+          of: find.widgetWithText(FilledButton, type.label),
+          matching: find.byIcon(quizIconOf(type)),
+        ),
+        findsOneWidget,
+        reason: '${type.label} 버튼에 그림이 없다',
+      );
+    }
+  });
+
+  testWidgets('그림이 세로로 같은 자리에 선다', (tester) async {
+    // 글자 길이가 제각각이라 가운데 정렬하면 그림이 좌우로 흔들린다.
+    // 줄을 이루지 못하면 눈이 훑을 기준선이 없다.
+    await tester.pumpWidget(harness().app);
+
+    final xs = {
+      for (final type in QuizType.values)
+        tester.getTopLeft(find.byIcon(quizIconOf(type))).dx,
+    };
+
+    expect(xs.length, 1, reason: '그림의 왼쪽 끝이 서로 다르다: $xs');
   });
 
   testWidgets('버튼 높이는 줄이지 않았다', (tester) async {

@@ -6,6 +6,9 @@ import '../../../domain/models/difficulty.dart';
 import '../../../domain/models/quiz_type.dart';
 import '../../../routing/routes.dart';
 import '../../core/themes/difficulty_color.dart';
+import '../../core/themes/quiz_icon.dart';
+import '../../core/themes/theme.dart';
+import '../../core/ui/press_feedback.dart';
 import '../../core/ui/theme_toggle_button.dart';
 import '../../core/view_models/theme_viewmodel.dart';
 
@@ -32,6 +35,10 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
+/// 과제 버튼에서 그림이 차지하는 칸의 너비. 반대쪽에도 같은 폭을 비워
+/// 글자가 버튼 전체 기준으로 가운데 서게 한다.
+const _iconSlot = 44.0;
+
 class _HomeScreenState extends State<HomeScreen> {
   late Difficulty _difficulty = widget.initialDifficulty;
 
@@ -54,7 +61,7 @@ class _HomeScreenState extends State<HomeScreen> {
         elevation: 0,
         actions: [
           ThemeToggleButton(viewModel: context.read<ThemeViewModel>()),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppTheme.gapSm),
         ],
       ),
       body: SafeArea(
@@ -80,19 +87,63 @@ class _HomeScreenState extends State<HomeScreen> {
                   // **버튼 높이(64)는 건드리지 않는다.** 자리를 만드는 방법이
                   // "버튼을 작게"가 되면 안 된다 — 매일 누르는 자리고,
                   // 손가락이 정확하지 않다는 전제가 그 숫자다.
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppTheme.gapLg),
                   _DifficultyPicker(
                     selected: _difficulty,
                     onChanged: (d) => setState(() => _difficulty = d),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppTheme.gapLg),
+                  // 그림을 붙이는 이유는 다섯 버튼이 색도 크기도 모양도
+                  // 같아서 **글자를 읽어야만** 구분됐기 때문이다. 매번 읽어야
+                  // 하는 목록은 손에 익지 않는다. 글자를 대신하지 않고 옆에
+                  // 붙인다 — 그림만 두면 무슨 과제인지 모르는 사람이 생긴다.
                   for (final type in QuizType.values) ...[
-                    FilledButton(
-                      onPressed: () =>
-                          context.go(Routes.quizOf(type, _difficulty)),
-                      child: Text(type.label),
+                    PressFeedback(
+                      child: FilledButton(
+                        onPressed: () =>
+                            context.go(Routes.quizOf(type, _difficulty)),
+                        // `FilledButton.icon`도 `Row`도 쓰지 않고 `Stack`을
+                        // 쓰는 이유가 있다.
+                        //
+                        // `FilledButton.icon`은 그림과 글자를 묶어 가운데
+                        // 두는데, 글자 길이가 제각각이라 그림이 좌우로
+                        // 흔들린다. 다섯이 세로로 줄을 이루지 못하면 눈이
+                        // 훑을 기준선이 없어져 그림을 붙인 뜻이 준다.
+                        //
+                        // `Row`에 `Expanded`를 쓰면 그림은 줄을 서지만 글자가
+                        // 왼쪽으로 붙는다. 이 앱의 글자는 **전부 가운데**라
+                        // 홈만 왼쪽이 되면 그게 또 어긋남이다.
+                        //
+                        // 그래서 그림을 고정 폭 칸에 넣고, 반대쪽에 **같은
+                        // 폭의 빈 칸**을 둔다. 그림은 늘 같은 자리에 서고
+                        // 가운데 남는 자리가 좌우 대칭이라 글자는 버튼 전체
+                        // 기준으로 가운데 선다.
+                        //
+                        // `Stack`으로도 해 봤는데 안 된다. Stack 이 버튼
+                        // 너비가 아니라 글자 크기에 맞춰 줄어들어서
+                        // `left: 0`이 글자의 왼쪽 끝이 되고, 글자 길이에 따라
+                        // 그림이 다시 흔들린다(340·328·316px로 실측됐다).
+                        child: Row(
+                          children: [
+                            SizedBox(
+                              width: _iconSlot,
+                              child: Icon(
+                                quizIconOf(type),
+                                size: AppTheme.fontTitle,
+                              ),
+                            ),
+                            Expanded(
+                              child: Text(
+                                type.label,
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                            const SizedBox(width: _iconSlot),
+                          ],
+                        ),
+                      ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppTheme.gapSm),
                   ],
                 ],
               ),
@@ -154,17 +205,17 @@ class _Cell extends StatelessWidget {
       // 고르지 않은 칸은 회색으로 둔다 — 셋 다 색을 칠하면 어느 것이
       // 지금 고른 것인지 색만으로는 알 수 없다.
       color: selected ? accent.background : scheme.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppTheme.radius),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppTheme.radius),
         child: Container(
           height: 56,
           alignment: Alignment.center,
           child: Text(
             difficulty.label,
             style: TextStyle(
-              fontSize: 20,
+              fontSize: AppTheme.fontHint,
               fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
               color:
                   selected ? accent.foreground : scheme.onSurfaceVariant,

@@ -1,9 +1,10 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/answer.dart';
 import '../../../domain/models/question.dart';
+import '../../core/themes/theme.dart';
+import '../../core/ui/press_feedback.dart';
+import 'dart:async';
 
 /// 10초 노출 → 보기에서 탭.
 ///
@@ -167,7 +168,7 @@ class _MemoryBodyState extends State<MemoryBody> {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppTheme.gapMd),
         ..._wordRows(),
       ],
     );
@@ -202,7 +203,7 @@ class _MemoryBodyState extends State<MemoryBody> {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppTheme.gapMd),
       ],
     ];
   }
@@ -223,7 +224,7 @@ class _MemoryBodyState extends State<MemoryBody> {
     final text = Text(
       word,
       textAlign: TextAlign.center,
-      style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w700),
+      style: const TextStyle(fontSize: AppTheme.fontHeadline, fontWeight: FontWeight.w700),
     );
 
     if (!widget.question.ordered) return text;
@@ -236,11 +237,11 @@ class _MemoryBodyState extends State<MemoryBody> {
         Text(
           '$position.',
           style: TextStyle(
-            fontSize: 22,
+            fontSize: AppTheme.fontBody,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: AppTheme.gapSm),
         text,
       ],
     );
@@ -253,13 +254,13 @@ class _MemoryBodyState extends State<MemoryBody> {
           _prompt,
           style: Theme.of(context).textTheme.bodyLarge,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppTheme.gapMd),
         Text(
           _picked.isEmpty ? '—' : _picked.join(_joiner),
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
+          style: const TextStyle(fontSize: AppTheme.fontBody, fontWeight: FontWeight.w600),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: AppTheme.gapLg),
         Wrap(
           spacing: 12,
           runSpacing: 12,
@@ -274,7 +275,7 @@ class _MemoryBodyState extends State<MemoryBody> {
               ),
           ],
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppTheme.gapMd),
         TextButton(
           onPressed: _picked.isEmpty ? null : _undo,
           child: const Text('하나 지우기'),
@@ -330,19 +331,25 @@ class _OptionButton extends StatelessWidget {
     return MergeSemantics(
       child: Semantics(
         selected: canUnpick ? picked : null,
-        child: OutlinedButton(
-          // 순서를 묻지 않으면 고른 뒤에도 눌린다 — 그게 빼는 길이다.
-          onPressed: picked && !canUnpick ? null : onPressed,
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size(140, 64),
-            backgroundColor: _showAsPicked ? scheme.secondaryContainer : null,
-            foregroundColor:
-                _showAsPicked ? scheme.onSecondaryContainer : null,
-            side: _showAsPicked
-                ? BorderSide(width: 3, color: scheme.primary)
-                : null,
+        child: PressFeedback(
+          enabled: !(picked && !canUnpick),
+          child: OutlinedButton(
+            // 순서를 묻지 않으면 고른 뒤에도 눌린다 — 그게 빼는 길이다.
+            onPressed: picked && !canUnpick ? null : onPressed,
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(140, 64),
+              backgroundColor: _showAsPicked ? scheme.secondaryContainer : null,
+              foregroundColor:
+                  _showAsPicked ? scheme.onSecondaryContainer : null,
+              side: _showAsPicked
+                  ? BorderSide(width: 3, color: scheme.primary)
+                  : null,
+            ),
+            child: Text(
+              word,
+              style: const TextStyle(fontSize: AppTheme.fontBody),
+            ),
           ),
-          child: Text(word, style: const TextStyle(fontSize: 24)),
         ),
       ),
     );

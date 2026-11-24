@@ -46,6 +46,25 @@ Color _swatchColor(WidgetTester tester, int index) {
 }
 
 void main() {
+  testWidgets('무엇을 하라는 것인지 화면이 알려 준다', (tester) async {
+    // 다른 네 과제는 모두 지시문이 있는데 이것만 빠져 있었다. 낱말 하나와
+    // 동그라미 다섯만 보고는 글자를 고르라는 건지 색을 고르라는 건지
+    // 알 수 없다 — 인지 저하가 있는 사람에게는 더 그렇다.
+    await tester.pumpWidget(_app());
+
+    expect(find.text('글자가 뜻하는 색을 골라 주세요'), findsOneWidget);
+  });
+
+  testWidgets('지시문이 낱말보다 위에 있다', (tester) async {
+    // 낱말을 읽은 뒤에 지시문을 찾게 되면 순서가 뒤집힌다.
+    await tester.pumpWidget(_app());
+
+    final prompt = tester.getTopLeft(find.text('글자가 뜻하는 색을 골라 주세요'));
+    final word = tester.getTopLeft(find.text('초록'));
+
+    expect(prompt.dy, lessThan(word.dy));
+  });
+
   testWidgets('낱말이 글자 색으로 칠해져 보인다', (tester) async {
     await tester.pumpWidget(_app());
 
