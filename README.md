@@ -128,7 +128,7 @@
 
 ## 어떻게 만들었나
 
-**Flutter 3.41 / Dart 3 · provider · go_router · Firebase Hosting**
+**Flutter 3.50 / Dart 3.14 · provider · go_router · Firebase Hosting**
 `lib` 36파일, 테스트 **186개**.
 
 ### 레이어
