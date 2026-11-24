@@ -1,11 +1,12 @@
 {
     "name": "바로 공부",
     "short_name": "바로 공부",
-    "start_url": ".",
+    "start_url": "/app/",
+    "scope": "/app/",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "매일 하던 것을 그대로 하되, 기록이 남는 인지 활동 도구",
+    "background_color": "#FDFCFF",
+    "theme_color": "#2E5C8A",
+    "description": "시계 읽기, 덧셈과 뺄셈, 기억하기. 50·60대를 위한 인지 활동입니다.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
