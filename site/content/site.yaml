@@ -5,4 +5,4 @@ favicon: /favicon.png
 # Cloudflare Web Analytics 비컨 토큰. 비어 있으면 추적을 하지 않는다.
 # 여기 한 곳만 채우면 소개 페이지와 Flutter 앱 양쪽이 함께 켜진다
 # (앱 쪽은 tool/build_site.sh 가 같은 값을 읽어 넣는다).
-analyticsToken: ""
+analyticsToken: "67c1ec018e3a47e3a65914542c384fc7"
