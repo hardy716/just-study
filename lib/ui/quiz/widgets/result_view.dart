@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/themes/theme.dart';
+import '../../core/ui/press_feedback.dart';
 
 /// 세션이 끝난 뒤 보이는 화면.
 ///
@@ -45,7 +46,9 @@ class ResultView extends StatelessWidget {
         const SizedBox(height: AppTheme.gapMd),
         _Row(label: '다시 푼 횟수', value: '$wrongAttempts번'),
         const SizedBox(height: AppTheme.gapXl),
-        FilledButton(onPressed: onHome, child: const Text('처음으로')),
+        PressFeedback(
+          child: FilledButton(onPressed: onHome, child: const Text('처음으로')),
+        ),
       ],
     );
   }

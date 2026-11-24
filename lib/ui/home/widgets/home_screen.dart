@@ -8,6 +8,7 @@ import '../../../routing/routes.dart';
 import '../../core/themes/difficulty_color.dart';
 import '../../core/themes/quiz_icon.dart';
 import '../../core/themes/theme.dart';
+import '../../core/ui/press_feedback.dart';
 import '../../core/ui/theme_toggle_button.dart';
 import '../../core/view_models/theme_viewmodel.dart';
 
@@ -93,19 +94,21 @@ class _HomeScreenState extends State<HomeScreen> {
                   // 하는 목록은 손에 익지 않는다. 글자를 대신하지 않고 옆에
                   // 붙인다 — 그림만 두면 무슨 과제인지 모르는 사람이 생긴다.
                   for (final type in QuizType.values) ...[
-                    FilledButton(
-                      onPressed: () =>
-                          context.go(Routes.quizOf(type, _difficulty)),
+                    PressFeedback(
+                      child: FilledButton(
+                        onPressed: () =>
+                            context.go(Routes.quizOf(type, _difficulty)),
                       // `FilledButton.icon`을 쓰지 않는다. 그건 그림과 글자를
                       // 묶어 가운데 두는데, 글자 길이가 제각각이라 그림이
                       // 좌우로 흔들린다. 다섯이 세로로 줄을 이루지 못하면
                       // 눈이 훑을 기준선이 없어져 그림을 붙인 뜻이 준다.
-                      child: Row(
-                        children: [
-                          Icon(quizIconOf(type), size: AppTheme.fontTitle),
-                          const SizedBox(width: AppTheme.gapMd),
-                          Expanded(child: Text(type.label)),
-                        ],
+                        child: Row(
+                          children: [
+                            Icon(quizIconOf(type), size: AppTheme.fontTitle),
+                            const SizedBox(width: AppTheme.gapMd),
+                            Expanded(child: Text(type.label)),
+                          ],
+                        ),
                       ),
                     ),
                     const SizedBox(height: AppTheme.gapSm),

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/answer.dart';
 import '../../../domain/models/question.dart';
 import '../../core/themes/theme.dart';
+import '../../core/ui/press_feedback.dart';
 import 'clock_face.dart';
 
 /// 시계를 보여주고 시·분을 받는다.
@@ -91,7 +92,9 @@ class _ClockAnswerFormState extends State<ClockAnswerForm> {
           ],
         ),
         const SizedBox(height: AppTheme.gapLg),
-        FilledButton(onPressed: _submit, child: const Text('확인')),
+        PressFeedback(
+          child: FilledButton(onPressed: _submit, child: const Text('확인')),
+        ),
       ],
     );
   }

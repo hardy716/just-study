@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/answer.dart';
 import '../../../domain/models/question.dart';
 import '../../core/themes/theme.dart';
+import '../../core/ui/press_feedback.dart';
 import 'dart:async';
 
 /// 10초 노출 → 보기에서 탭.
@@ -330,19 +331,25 @@ class _OptionButton extends StatelessWidget {
     return MergeSemantics(
       child: Semantics(
         selected: canUnpick ? picked : null,
-        child: OutlinedButton(
-          // 순서를 묻지 않으면 고른 뒤에도 눌린다 — 그게 빼는 길이다.
-          onPressed: picked && !canUnpick ? null : onPressed,
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size(140, 64),
-            backgroundColor: _showAsPicked ? scheme.secondaryContainer : null,
-            foregroundColor:
-                _showAsPicked ? scheme.onSecondaryContainer : null,
-            side: _showAsPicked
-                ? BorderSide(width: 3, color: scheme.primary)
-                : null,
+        child: PressFeedback(
+          enabled: !(picked && !canUnpick),
+          child: OutlinedButton(
+            // 순서를 묻지 않으면 고른 뒤에도 눌린다 — 그게 빼는 길이다.
+            onPressed: picked && !canUnpick ? null : onPressed,
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(140, 64),
+              backgroundColor: _showAsPicked ? scheme.secondaryContainer : null,
+              foregroundColor:
+                  _showAsPicked ? scheme.onSecondaryContainer : null,
+              side: _showAsPicked
+                  ? BorderSide(width: 3, color: scheme.primary)
+                  : null,
+            ),
+            child: Text(
+              word,
+              style: const TextStyle(fontSize: AppTheme.fontBody),
+            ),
           ),
-          child: Text(word, style: const TextStyle(fontSize: AppTheme.fontBody)),
         ),
       ),
     );
