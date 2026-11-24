@@ -12,6 +12,10 @@ meta:
     content: https://hardy-just-study.web.app/
   - property: og:locale
     content: ko_KR
+  # Search Console 소유권 확인. web.app 은 구글 소유 도메인이라 DNS
+  # 레코드를 넣을 수 없어서 메타 태그 방식만 쓸 수 있다.
+  - name: google-site-verification
+    content: cNyhQJanc9HXcm0BvsmoMqYcwzuLU53oKzGKEnBHFk8
 ---
 
 # 바로 공부
