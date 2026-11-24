@@ -227,4 +227,66 @@ flutter test              # 186개
 flutter analyze           # No issues found
 ```
 
+## 소개 페이지 — 검색에 걸리게 하기
+
+Flutter 웹은 모든 것을 `<canvas>`에 그립니다. 그래서 크롤러가 읽을 본문이
+**0자**입니다. 실측해 보면 이렇습니다:
+
+```
+소개 페이지 본문: 762자
+지금 앱 본문: 0자
+```
+
+아무리 좋은 앱이어도 검색에 걸릴 글이 없으면 찾아올 길이 없습니다.
+Flutter 공식 FAQ가 권하는 대로 **앱과 콘텐츠를 분리**했습니다 — `site/`에
+독립 패키지를 두고 `jaspr_content`로 정적 HTML을 미리 만들어 루트에 올리고,
+앱은 `/app/`으로 내렸습니다.
+
+`jaspr_content`는 flutter.dev, dart.dev, docs.flutter.dev가 모두 쓰는
+패키지입니다. 버전도 그쪽이 고정한 것과 같습니다 — `jaspr ^0.24.0-beta.2`,
+`jaspr_content ^0.6.0-beta.1`. 베타지만 공식 사이트 셋이 모두 이것을 씁니다.
+
+### 주소 구조
+
+| 주소 | 내용 |
+|---|---|
+| `/` | 소개 페이지 (정적 HTML, 색인 대상) |
+| `/app/` | Flutter 앱 |
+| `/sitemap.xml` | 빌드 때 자동 생성 (`--sitemap-domain`) |
+| `/robots.txt` | `site/web/robots.txt` |
+
+### 빌드와 배포
+
+```bash
+./tool/build_site.sh      # 둘 다 빌드해 public/ 으로 합친다 (검증 17개 포함)
+
+firebase hosting:channel:deploy seo-preview --expires 7d   # 프리뷰
+firebase deploy --only hosting                             # 프로덕션
+```
+
+`jaspr` CLI가 필요합니다. **Dart SDK를 올리면 전역 스냅샷이 깨지니** 그때마다
+다시 활성화해야 합니다:
+
+```bash
+dart pub global activate jaspr_cli 0.24.0-beta.2
+```
+
+### 본문을 고치려면
+
+`site/content/index.md` 하나입니다. frontmatter가 곧 SEO 메타입니다 —
+`title`, `description`, `keywords`가 `<head>`가 됩니다. og 태그는
+`PageLayoutBase`가 알아서 만듭니다.
+
+`meta:`에 직접 쓸 때는 **맵이 아니라 리스트**로 씁니다. 맵이면 `name=`으로
+나오는데 Open Graph는 `property=`를 요구하고, `name="og:*"`는 카카오톡과
+페이스북이 무시해서 링크 미리보기가 안 뜹니다.
+
+### 한글 제목의 id
+
+`package:markdown`은 ASCII가 아닌 글자를 전부 버려서 '어떤 활동이 있나요'와
+'누구를 위한 것인가요'가 **똑같이 `--`가 됩니다**. 중복 id는 유효하지 않은
+HTML이고 앵커 링크가 깨지는데 아무 경고도 없습니다.
+`site/lib/src/hangul_heading_ids.dart`가 한글을 살려 다시 만듭니다
+(HTML5는 id에 한글을 허용합니다).
+
 2026년 11월에 만들기 시작했습니다.
