@@ -33,6 +33,16 @@ class ColorChoices extends StatelessWidget {
 
     return Column(
       children: [
+        // 다른 네 과제에 모두 있는 지시문이 여기만 빠져 있었다. 낱말 하나와
+        // 동그라미 다섯만 보고는 글자를 고르라는 건지 색을 고르라는 건지
+        // 알 수 없다. 낱말보다 **위**에 둔다 — 읽고 나서 무엇을 하라는지
+        // 찾게 되면 순서가 뒤집힌다.
+        Text(
+          '글자가 뜻하는 색을 골라 주세요',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodyLarge,
+        ),
+        const SizedBox(height: 24),
         Text(
           question.word.label,
           textAlign: TextAlign.center,
