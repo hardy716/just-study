@@ -113,7 +113,29 @@ index.html  sitemap.xml  favicon.ico  images/logo.svg  .build.manifest
 `index.html`도 만들어지지 않는다. 그래서 Task 1이 `robots.txt`를 먼저 넣는다
 (원래 Task 4에 있던 것을 앞으로 당겼다).
 
-### 7. `ContentTheme`은 다른 파일에 있다
+### 7. frontmatter의 `meta:`를 맵으로 쓰면 og 태그가 깨진다
+
+실행 중에 발견했다. `meta:`를 맵으로 쓰면 `name=`으로 나온다:
+
+```yaml
+meta:
+  og:type: website      # -> <meta name="og:type" ...>   틀렸다
+```
+
+Open Graph는 `property=`를 요구한다. `name="og:*"`는 **카카오톡과 페이스북이
+무시한다** — 링크를 공유해도 미리보기가 안 뜬다. 리스트로 쓰면 적은 속성이
+그대로 나간다:
+
+```yaml
+meta:
+  - property: og:type
+    content: website
+```
+
+`og:title`과 `og:description`은 `PageLayoutBase`가 알아서 `property=`로
+만들어 주므로 `meta:`에 또 적지 않는다.
+
+### 8. `ContentTheme`은 다른 파일에 있다
 
 `package:jaspr_content/jaspr_content.dart`에 **없다**. `package:jaspr_content/theme.dart`를 따로 import해야 한다. 공식도 그렇게 한다.
 
