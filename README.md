@@ -377,10 +377,12 @@ version: 1.3.0+6
 
 태그를 달지 않는 배포가 있어도 이 숫자가 센다. 배포된 `version.json` 에
 그대로 나가므로 **지금 떠 있는 게 몇 번째 배포인지** 사이트에서 바로 확인할
-수 있다:
+수 있다. 루트가 아니라 `/app/` 아래다 — 루트는 Jaspr 소개 페이지이고
+`version.json` 은 Flutter 가 만드는 파일이라 앱과 같이 옮겨갔다:
 
 ```bash
-curl -s https://hardy-just-study.web.app/version.json
+curl -s https://hardy-just-study.web.app/app/version.json
+# {"app_name":"just_study","version":"1.4.0","build_number":"7",...}
 ```
 
 ### 태그는 로컬에만 둔다
