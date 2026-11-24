@@ -1,13 +1,13 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../core/themes/theme.dart';
 import 'package:provider/provider.dart';
 
 import '../../../domain/models/difficulty.dart';
 import '../../../domain/models/quiz_type.dart';
 import '../../../routing/routes.dart';
 import '../../core/themes/difficulty_color.dart';
+import '../../core/themes/quiz_icon.dart';
+import '../../core/themes/theme.dart';
 import '../../core/ui/theme_toggle_button.dart';
 import '../../core/view_models/theme_viewmodel.dart';
 
@@ -88,11 +88,25 @@ class _HomeScreenState extends State<HomeScreen> {
                     onChanged: (d) => setState(() => _difficulty = d),
                   ),
                   const SizedBox(height: 24),
+                  // 그림을 붙이는 이유는 다섯 버튼이 색도 크기도 모양도
+                  // 같아서 **글자를 읽어야만** 구분됐기 때문이다. 매번 읽어야
+                  // 하는 목록은 손에 익지 않는다. 글자를 대신하지 않고 옆에
+                  // 붙인다 — 그림만 두면 무슨 과제인지 모르는 사람이 생긴다.
                   for (final type in QuizType.values) ...[
                     FilledButton(
                       onPressed: () =>
                           context.go(Routes.quizOf(type, _difficulty)),
-                      child: Text(type.label),
+                      // `FilledButton.icon`을 쓰지 않는다. 그건 그림과 글자를
+                      // 묶어 가운데 두는데, 글자 길이가 제각각이라 그림이
+                      // 좌우로 흔들린다. 다섯이 세로로 줄을 이루지 못하면
+                      // 눈이 훑을 기준선이 없어져 그림을 붙인 뜻이 준다.
+                      child: Row(
+                        children: [
+                          Icon(quizIconOf(type), size: AppTheme.fontTitle),
+                          const SizedBox(width: 16),
+                          Expanded(child: Text(type.label)),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 8),
                   ],

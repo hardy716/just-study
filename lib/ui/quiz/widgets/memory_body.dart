@@ -1,11 +1,9 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
-
-import '../../core/themes/theme.dart';
 
 import '../../../domain/models/answer.dart';
 import '../../../domain/models/question.dart';
+import '../../core/themes/theme.dart';
+import 'dart:async';
 
 /// 10초 노출 → 보기에서 탭.
 ///

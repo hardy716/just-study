@@ -1,9 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/themes/theme.dart';
-
 import '../../../domain/grading/hint.dart';
 import '../../../domain/models/question.dart';
+import '../../core/themes/theme.dart';
 import '../view_models/quiz_viewmodel.dart';
 import 'arithmetic_choices.dart';
 import 'clock_answer_form.dart';
