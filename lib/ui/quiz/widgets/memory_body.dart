@@ -167,7 +167,7 @@ class _MemoryBodyState extends State<MemoryBody> {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppTheme.gapMd),
         ..._wordRows(),
       ],
     );
@@ -202,7 +202,7 @@ class _MemoryBodyState extends State<MemoryBody> {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppTheme.gapMd),
       ],
     ];
   }
@@ -240,7 +240,7 @@ class _MemoryBodyState extends State<MemoryBody> {
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: AppTheme.gapSm),
         text,
       ],
     );
@@ -253,13 +253,13 @@ class _MemoryBodyState extends State<MemoryBody> {
           _prompt,
           style: Theme.of(context).textTheme.bodyLarge,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppTheme.gapMd),
         Text(
           _picked.isEmpty ? '—' : _picked.join(_joiner),
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: AppTheme.fontBody, fontWeight: FontWeight.w600),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: AppTheme.gapLg),
         Wrap(
           spacing: 12,
           runSpacing: 12,
@@ -274,7 +274,7 @@ class _MemoryBodyState extends State<MemoryBody> {
               ),
           ],
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppTheme.gapMd),
         TextButton(
           onPressed: _picked.isEmpty ? null : _undo,
           child: const Text('하나 지우기'),

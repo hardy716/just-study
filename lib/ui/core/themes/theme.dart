@@ -36,6 +36,21 @@ abstract final class AppTheme {
   static const fontHeadline = 38.0; // 홈 제목, 남은 시간
   static const fontDisplay = 48.0; // 문제의 주인공(큰 숫자·낱말)
 
+  /// 간격 여섯 단계.
+  ///
+  /// 전에는 2·3·4·8·10·12·16·20·24·28·32·36·40·48·56·96 열여섯 가지가 섞여
+  /// 있었다. 10과 12, 20과 24처럼 눈으로 구분되지 않는 차이가 여럿이었는데,
+  /// 그건 고른 값이 아니라 그때그때 적어 넣은 값이라는 뜻이다. 간격이
+  /// 제각각이면 화면마다 리듬이 달라지고, 그 어긋남이 '대충 만들었다'로
+  /// 읽힌다.
+  ///
+  /// 새 간격이 필요하면 여기에 **더하지 말고** 아래 중에서 고른다.
+  static const gapXs = 4.0;
+  static const gapSm = 8.0;
+  static const gapMd = 16.0;
+  static const gapLg = 24.0;
+  static const gapXl = 40.0;
+
   /// 모서리 반경. 하나뿐이다.
   ///
   /// 전에는 넷이 섞여 있었다 — 버튼은 Material 기본값인 알약(Stadium),
@@ -114,7 +129,7 @@ abstract final class AppTheme {
         border: OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(radius)),
         ),
-        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+        contentPadding: EdgeInsets.symmetric(horizontal: gapMd, vertical: gapLg),
       ),
     );
   }

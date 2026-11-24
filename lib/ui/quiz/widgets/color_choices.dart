@@ -42,7 +42,7 @@ class ColorChoices extends StatelessWidget {
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodyLarge,
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: AppTheme.gapLg),
         Text(
           question.word.label,
           textAlign: TextAlign.center,
@@ -52,7 +52,7 @@ class ColorChoices extends StatelessWidget {
             color: quizColorOf(question.ink, brightness),
           ),
         ),
-        const SizedBox(height: 40),
+        const SizedBox(height: AppTheme.gapXl),
         Wrap(
           spacing: 16,
           runSpacing: 16,

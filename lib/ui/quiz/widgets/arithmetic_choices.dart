@@ -28,7 +28,7 @@ class ArithmeticChoices extends StatelessWidget {
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: AppTheme.fontDisplay, fontWeight: FontWeight.w700),
         ),
-        const SizedBox(height: 36),
+        const SizedBox(height: AppTheme.gapXl),
         for (var i = 0; i < question.choices.length; i++) ...[
           OutlinedButton(
             onPressed: () => onSubmit(ChoiceAnswer(i)),
@@ -40,7 +40,7 @@ class ArithmeticChoices extends StatelessWidget {
               style: const TextStyle(fontSize: AppTheme.fontTitle),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppTheme.gapMd),
         ],
       ],
     );

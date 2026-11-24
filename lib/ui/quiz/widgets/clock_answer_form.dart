@@ -63,13 +63,13 @@ class _ClockAnswerFormState extends State<ClockAnswerForm> {
         // 이 정보 자체가 없어야 변환 단계가 사라진다.
         if (widget.question.showMeridiem) ...[
           _MeridiemChip(isAfternoon: widget.question.isAfternoon),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppTheme.gapMd),
         ],
         ClockFace(
           hour: widget.question.displayHour,
           minute: widget.question.minute,
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: AppTheme.gapLg),
         if (widget.question.showMeridiem) ...[
           Text(
             widget.question.isAfternoon
@@ -80,17 +80,17 @@ class _ClockAnswerFormState extends State<ClockAnswerForm> {
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppTheme.gapMd),
         ],
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             _NumberBox(controller: _hour, label: '시'),
-            const SizedBox(width: 20),
+            const SizedBox(width: AppTheme.gapMd),
             _NumberBox(controller: _minute, label: '분'),
           ],
         ),
-        const SizedBox(height: 28),
+        const SizedBox(height: AppTheme.gapLg),
         FilledButton(onPressed: _submit, child: const Text('확인')),
       ],
     );
@@ -118,7 +118,7 @@ class _NumberBox extends StatelessWidget {
             style: const TextStyle(fontSize: AppTheme.fontTitle, fontWeight: FontWeight.w600),
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppTheme.gapSm),
         Text(label, style: Theme.of(context).textTheme.bodyLarge),
       ],
     );
@@ -139,7 +139,7 @@ class _MeridiemChip extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: AppTheme.gapLg, vertical: AppTheme.gapSm),
       decoration: BoxDecoration(
         color: scheme.secondaryContainer,
         borderRadius: BorderRadius.circular(AppTheme.radius),

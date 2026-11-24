@@ -56,7 +56,7 @@ class _HomeScreenState extends State<HomeScreen> {
         elevation: 0,
         actions: [
           ThemeToggleButton(viewModel: context.read<ThemeViewModel>()),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppTheme.gapSm),
         ],
       ),
       body: SafeArea(
@@ -82,12 +82,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   // **버튼 높이(64)는 건드리지 않는다.** 자리를 만드는 방법이
                   // "버튼을 작게"가 되면 안 된다 — 매일 누르는 자리고,
                   // 손가락이 정확하지 않다는 전제가 그 숫자다.
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppTheme.gapLg),
                   _DifficultyPicker(
                     selected: _difficulty,
                     onChanged: (d) => setState(() => _difficulty = d),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppTheme.gapLg),
                   // 그림을 붙이는 이유는 다섯 버튼이 색도 크기도 모양도
                   // 같아서 **글자를 읽어야만** 구분됐기 때문이다. 매번 읽어야
                   // 하는 목록은 손에 익지 않는다. 글자를 대신하지 않고 옆에
@@ -103,12 +103,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Row(
                         children: [
                           Icon(quizIconOf(type), size: AppTheme.fontTitle),
-                          const SizedBox(width: 16),
+                          const SizedBox(width: AppTheme.gapMd),
                           Expanded(child: Text(type.label)),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppTheme.gapSm),
                   ],
                 ],
               ),
