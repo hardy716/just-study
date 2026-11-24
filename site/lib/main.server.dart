@@ -3,6 +3,7 @@ import 'package:jaspr_content/jaspr_content.dart';
 import 'package:jaspr_content/theme.dart';
 
 import 'main.server.options.dart';
+import 'src/hangul_heading_ids.dart';
 
 /// 소개 페이지를 정적 HTML로 미리 렌더링한다.
 ///
@@ -26,6 +27,9 @@ void main() {
         // site.yaml -> page.data.site
         dataLoaders: [FilesystemDataLoader('content')],
         parsers: [const MarkdownParser()],
+        // 한글 제목의 id를 다시 만든다. markdown 기본 생성기는 한글을
+        // 버려서 서로 다른 제목이 같은 id가 된다.
+        extensions: [const HangulHeadingIds()],
         layouts: [const EmptyLayout()],
         // 직접 만든 CSS를 쓴다. 공식도 `ContentTheme.none()`을 쓰고
         // 자기 스타일시트를 붙인다.
