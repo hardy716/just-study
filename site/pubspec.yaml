@@ -1,0 +1,23 @@
+name: site
+description: 바로 공부 소개 페이지. Jaspr로 미리 렌더링한 정적 HTML.
+publish_to: none
+
+environment:
+  sdk: ^3.14.0-0
+
+dependencies:
+  jaspr: ^0.24.0-beta.2
+  jaspr_content: ^0.6.0-beta.1
+  markdown: ^7.3.1
+
+dev_dependencies:
+  build_runner: ^2.15.1
+  # 빼면 안 된다. 없으면 build_runner가 패키지 자산을 날것으로 복사해서
+  # 산출물이 283개 2.4MB에서 2756개 38MB로 늘어난다. 실측했다.
+  build_web_compilers: ^4.8.12
+  jaspr_builder: ^0.24.0-beta.2
+  lints: ^6.0.0
+  test: ^1.31.1
+
+jaspr:
+  mode: static

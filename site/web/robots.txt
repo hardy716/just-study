@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Flutter 앱(/app/)은 캔버스에 그려서 크롤러가 읽을 게 없다. 막지는 않는다 —
+# 색인해 봐야 본문이 0자일 뿐이고, 막으면 사람이 공유한 링크의 미리보기도
+# 안 나온다.
+
+Sitemap: https://hardy-just-study.web.app/sitemap.xml
