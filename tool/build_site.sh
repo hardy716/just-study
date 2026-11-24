@@ -19,6 +19,11 @@ flutter build web --release --base-href=/app/
 echo "==> 소개 페이지 빌드"
 (cd site && jaspr build --sitemap-domain "$DOMAIN")
 
+# 소개 페이지의 비컨은 SiteLayout 이 넣는다. Flutter 앱의 index.html 은
+# 정적 파일이라 여기서 같은 토큰을 읽어 넣는다 — 토큰이 한 곳에만 있어야
+# 둘이 어긋나지 않는다.
+TOKEN="$(sed -n 's/^analyticsToken:[[:space:]]*"\{0,1\}\([A-Za-z0-9]*\)"\{0,1\}[[:space:]]*$/\1/p' site/content/site.yaml)"
+
 echo "==> public/ 조립"
 rm -rf public
 mkdir -p public
@@ -28,6 +33,13 @@ rsync -a \
   --exclude '.build.manifest' \
   site/build/jaspr/ public/
 cp -R build/web public/app
+
+if [ -n "$TOKEN" ]; then
+  echo "==> 앱에 분석 비컨 주입 (토큰 ${TOKEN:0:6}...)"
+  TOKEN="$TOKEN" python3 tool/inject_beacon.py
+else
+  echo "==> 분석 비컨 꺼짐 (site.yaml 의 analyticsToken 이 비어 있다)"
+fi
 
 echo "==> 검증"
 fail=0
@@ -55,6 +67,21 @@ check "스타일시트가 연결돼 있다"          "grep -q 'rel=\"stylesheet\
 check "sitemap 에 도메인이 붙었다"        "grep -q '$DOMAIN/' public/sitemap.xml"
 check "robots 가 sitemap 을 가리킨다"     "grep -q 'Sitemap: $DOMAIN/sitemap.xml' public/robots.txt"
 check "죽은 packages/ 가 없다"           "! test -d public/packages"
+
+# 비컨은 양쪽에 있거나 양쪽에 없어야 한다. 한쪽만 켜지면 앱 사용량이
+# 통째로 안 잡히는데, 대시보드에 숫자가 보이기 때문에 알아채기 어렵다.
+if [ -n "$TOKEN" ]; then
+  check "소개 페이지에 비컨이 있다" "grep -q cloudflareinsights public/index.html"
+  check "앱에 비컨이 있다"          "grep -q cloudflareinsights public/app/index.html"
+  check "소개 비컨의 토큰이 맞다"   "grep -q '$TOKEN' public/index.html"
+  check "앱 비컨의 토큰이 맞다"     "grep -q '$TOKEN' public/app/index.html"
+  # 분석을 켜면서 '기록을 남기지 않습니다' 를 그대로 두면 거짓말이 된다.
+  # 읽는 사람이 50~60대라 더더욱 그렇다. 빌드가 막는다.
+  check "개인정보 문구를 고쳤다"    "! grep -q '기록을 남기지 않습니다' public/index.html"
+else
+  check "비컨이 꺼져 있다 (소개)"   "! grep -q cloudflareinsights public/index.html"
+  check "비컨이 꺼져 있다 (앱)"     "! grep -q cloudflareinsights public/app/index.html"
+fi
 
 # 본문에 글자가 있는가 — 이 작업의 전부다.
 chars=$(python3 -c "

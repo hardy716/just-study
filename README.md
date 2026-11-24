@@ -289,4 +289,57 @@ HTML이고 앵커 링크가 깨지는데 아무 경고도 없습니다.
 `site/lib/src/hangul_heading_ids.dart`가 한글을 살려 다시 만듭니다
 (HTML5는 id에 한글을 허용합니다).
 
+## 지표 — 사람들이 얼마나 오고 무엇을 하는지
+
+두 가지를 쓸 수 있게 해뒀습니다. **기본은 꺼져 있습니다.**
+
+### Cloudflare Web Analytics
+
+쿠키를 쓰지 않아서 동의 배너가 필요 없습니다. DNS를 옮길 필요도 없습니다 —
+Firebase Hosting에 그대로 두고 비컨 스크립트만 넣습니다.
+
+켜는 법은 **세 줄**입니다:
+
+1. `site/content/site.yaml` 의 `analyticsToken` 에 Cloudflare가 준 토큰을 넣는다
+2. `site/content/index.md` 의 "기록을 남기지 않습니다" 문장을 고친다
+   (예: `점수와 답은 저장하지 않습니다. 어떤 활동이 많이 쓰이는지만 익명으로 셉니다.`)
+3. `./tool/build_site.sh && firebase deploy --only hosting`
+
+토큰은 `site.yaml` **한 곳**에만 둡니다. 소개 페이지는 `SiteLayout` 이,
+Flutter 앱의 `index.html` 은 `tool/inject_beacon.py` 가 같은 값을 읽어
+넣습니다. 두 군데 적으면 반드시 어긋납니다.
+
+빌드가 막아 주는 것:
+
+- 한쪽에만 비컨이 들어가는 것 (앱 사용량이 통째로 안 잡히는데 대시보드에
+  숫자는 보여서 알아채기 어렵습니다)
+- 토큰이 서로 다른 것
+- **분석을 켜면서 "기록을 남기지 않습니다"를 그대로 두는 것** — 거짓말이
+  되므로 검증이 실패합니다
+
+볼 수 있는 것: 방문수 · 페이지뷰 · 경로별 · 유입 출처 · 국가 · 기기 ·
+브라우저 · 페이지 로드 시간 · Core Web Vitals.
+
+경로가 `/app/quiz/clock` 처럼 드러나 있어서 **과제별 분포가 코드 변경 없이**
+나옵니다. SPA 경로 변경도 자동으로 잡습니다(History API 후킹).
+
+**볼 수 없는 것: 체류 시간과 이탈률.** 쿠키를 안 쓰는 대가입니다. 필요하면
+Plausible(월 $9)이나 Umami(직접 호스팅)로 가야 합니다.
+
+### Google Search Console
+
+검색어별 노출수 · 클릭수 · CTR · 평균 게재순위, 색인 상태, sitemap 읽힘.
+소유권 확인용 메타 태그는 `site/content/index.md` 의 frontmatter `meta:` 에
+한 줄 더하면 됩니다:
+
+```yaml
+meta:
+  - name: google-site-verification
+    content: <구글이 준 문자열>
+```
+
+`/app/` 은 본문이 0자라 "색인 안 됨"으로 뜹니다 — 의도한 결과입니다.
+**URL 검사** 도구로 `/` 를 찍어 보면 구글이 본문 762자를 보고 있는지
+직접 확인할 수 있습니다.
+
 2026년 11월에 만들기 시작했습니다.

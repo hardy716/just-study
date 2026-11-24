@@ -2,6 +2,8 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_content/jaspr_content.dart';
 
+import 'analytics.dart';
+
 /// 스타일시트를 붙인 레이아웃.
 ///
 /// [EmptyLayout]은 `<main>`만 감싸 주고 `<head>`에는 frontmatter에서 온
@@ -20,6 +22,11 @@ class SiteLayout extends PageLayoutBase {
   Iterable<Component> buildHead(Page page) sync* {
     yield* super.buildHead(page);
     yield link(rel: 'stylesheet', href: '/styles.css');
+
+    // content/site.yaml 의 analyticsToken 이 비어 있으면 아무것도 안 나간다.
+    if (analyticsBeacon(page.data.site['analyticsToken']) case final beacon?) {
+      yield beacon;
+    }
   }
 
   @override
