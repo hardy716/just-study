@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/themes/theme.dart';
+
 /// 세션이 끝난 뒤 보이는 화면.
 ///
 /// "몇 개 맞혔다"를 쓰지 않는다 — 틀리면 넘어가지 않으므로 늘 전부 맞힌다.
@@ -63,7 +65,7 @@ class _Row extends StatelessWidget {
         Text(label, style: Theme.of(context).textTheme.bodyLarge),
         Text(
           value,
-          style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+          style: const TextStyle(fontSize: AppTheme.fontTitle, fontWeight: FontWeight.w700),
         ),
       ],
     );

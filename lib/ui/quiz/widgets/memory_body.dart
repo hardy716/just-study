@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/themes/theme.dart';
+
 import '../../../domain/models/answer.dart';
 import '../../../domain/models/question.dart';
 
@@ -223,7 +225,7 @@ class _MemoryBodyState extends State<MemoryBody> {
     final text = Text(
       word,
       textAlign: TextAlign.center,
-      style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w700),
+      style: const TextStyle(fontSize: AppTheme.fontHeadline, fontWeight: FontWeight.w700),
     );
 
     if (!widget.question.ordered) return text;
@@ -236,7 +238,7 @@ class _MemoryBodyState extends State<MemoryBody> {
         Text(
           '$position.',
           style: TextStyle(
-            fontSize: 22,
+            fontSize: AppTheme.fontBody,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
@@ -257,7 +259,7 @@ class _MemoryBodyState extends State<MemoryBody> {
         Text(
           _picked.isEmpty ? '—' : _picked.join(_joiner),
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
+          style: const TextStyle(fontSize: AppTheme.fontBody, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 24),
         Wrap(
@@ -342,7 +344,7 @@ class _OptionButton extends StatelessWidget {
                 ? BorderSide(width: 3, color: scheme.primary)
                 : null,
           ),
-          child: Text(word, style: const TextStyle(fontSize: 24)),
+          child: Text(word, style: const TextStyle(fontSize: AppTheme.fontBody)),
         ),
       ),
     );

@@ -1,5 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/themes/theme.dart';
 import 'package:provider/provider.dart';
 
 import '../../../domain/models/difficulty.dart';
@@ -154,17 +156,17 @@ class _Cell extends StatelessWidget {
       // 고르지 않은 칸은 회색으로 둔다 — 셋 다 색을 칠하면 어느 것이
       // 지금 고른 것인지 색만으로는 알 수 없다.
       color: selected ? accent.background : scheme.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppTheme.radius),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppTheme.radius),
         child: Container(
           height: 56,
           alignment: Alignment.center,
           child: Text(
             difficulty.label,
             style: TextStyle(
-              fontSize: 20,
+              fontSize: AppTheme.fontHint,
               fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
               color:
                   selected ? accent.foreground : scheme.onSurfaceVariant,

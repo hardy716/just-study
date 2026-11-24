@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/themes/theme.dart';
+
 import '../../../domain/grading/hint.dart';
 import '../../../domain/models/question.dart';
 import '../view_models/quiz_viewmodel.dart';
@@ -105,7 +107,7 @@ class _Question extends StatelessWidget {
             '다시 한 번 해보세요',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 22,
+              fontSize: AppTheme.fontBody,
               fontWeight: FontWeight.w600,
               color: Theme.of(context).colorScheme.error,
             ),
@@ -116,7 +118,7 @@ class _Question extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppTheme.radius),
               ),
               child: Text(
                 hintFor(question, viewModel.lastWrongAnswer),

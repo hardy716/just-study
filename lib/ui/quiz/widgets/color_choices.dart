@@ -47,7 +47,7 @@ class ColorChoices extends StatelessWidget {
           question.word.label,
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 56,
+            fontSize: AppTheme.fontDisplay,
             fontWeight: FontWeight.w700,
             color: quizColorOf(question.ink, brightness),
           ),

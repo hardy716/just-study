@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/themes/theme.dart';
+
 import '../../../domain/models/answer.dart';
 import '../../../domain/models/question.dart';
 import 'clock_face.dart';
@@ -114,7 +116,7 @@ class _NumberBox extends StatelessWidget {
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w600),
+            style: const TextStyle(fontSize: AppTheme.fontTitle, fontWeight: FontWeight.w600),
           ),
         ),
         const SizedBox(width: 8),
@@ -141,12 +143,12 @@ class _MeridiemChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
       decoration: BoxDecoration(
         color: scheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppTheme.radius),
       ),
       child: Text(
         isAfternoon ? '오후' : '오전',
         style: TextStyle(
-          fontSize: 28,
+          fontSize: AppTheme.fontTitle,
           fontWeight: FontWeight.w700,
           color: scheme.onSecondaryContainer,
         ),

@@ -26,7 +26,7 @@ class ArithmeticChoices extends StatelessWidget {
         Text(
           '${question.expression} = ?',
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 48, fontWeight: FontWeight.w700),
+          style: const TextStyle(fontSize: AppTheme.fontDisplay, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 36),
         for (var i = 0; i < question.choices.length; i++) ...[
@@ -37,7 +37,7 @@ class ArithmeticChoices extends StatelessWidget {
             ),
             child: Text(
               '${question.choices[i]}',
-              style: const TextStyle(fontSize: 28),
+              style: const TextStyle(fontSize: AppTheme.fontTitle),
             ),
           ),
           const SizedBox(height: 12),
